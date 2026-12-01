@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/*.test.mts",
+    "test:smoke": "node scripts/smoke-backend.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

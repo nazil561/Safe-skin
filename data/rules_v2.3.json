@@ -1,0 +1,501 @@
+{
+  "version": "2.3",
+  "jurisdiction": "Pakistan",
+  "review_date": "2026-11-21",
+  "status_note": "Working draft for a student prototype. PS 3228-2017 primary clauses verified. v2.3 fixes: (1) generic Betamethasone no longer claimed as valerate, (2) mercury messages clarify label-only analysis, (3) OCR normalisation must be user-confirmed. Still requires clinical review before any use beyond the hackathon demo.",
+  "source_standards": [
+    {
+      "name": "PS 3228-2017 (PSQCA, Skin Creams) – 3rd Revision",
+      "status": "verified",
+      "detail": "Foreword 0.3: heavy metals and/or organic compounds such as lead, arsenic, mercury, corticosteroid and hydroquinone shall not be added as ingredients in cosmetic products. Definition 2.3 (Cosmetic Whitening/Fairness/Beauty Cream): These should not include Mercury, Corticosteroids and Hydroquinone as an ingredient. Table 1: Mercury (as Hg) max 1 ppm; Hydroquinone – Shall be absent; Corticosteroid substance – Shall be absent.",
+      "links": [
+        "Official PS 3228-2017 PDF (team copy)"
+      ]
+    },
+    {
+      "name": "DRAP Rapid Alert No. I/S/01-26-128 (14 Jan 2026)",
+      "status": "verified",
+      "detail": "Hydrocortisone identified in Eventone-C Cream and betamethasone in LUFA Advanced Pain Relief Gel, marketed without registration; Eventone-C sample declared unregistered/falsified under the Drugs Act 1976.",
+      "links": [
+        "https://www.dra.gov.pk/?p=78549"
+      ]
+    }
+  ],
+  "disclaimer": "Educational monitoring only. Matches declared label text against curated rules. Cannot detect undeclared ingredients, measure concentrations, diagnose conditions, or give medical advice.",
+  "categories": {
+    "RED_BANNED_TOXIC": "Restricted or toxic substance (mercury compounds)",
+    "RED_PRESCRIPTION_STEROID": "Prescription steroid listed in a cosmetic or unknown product",
+    "AMBER_NOT_PERMITTED_COSMETIC": "Ingredient reported as not permitted in cosmetic skin creams",
+    "AMBER_CAUTION": "Use with caution; monitor for irritation; not a safety guarantee",
+    "AMBER_UNLISTED": "Ingredients cannot be verified",
+    "GREEN_NO_FLAGS": "No restricted ingredients matched in the current list"
+  },
+  "context_question": {
+    "question": "Was this product prescribed to you by a doctor or dispensed by a pharmacist for you?",
+    "options": [
+      "Yes",
+      "No",
+      "Not sure"
+    ],
+    "rules": {
+      "No": "Show text_cosmetic for each flag.",
+      "Not sure": "Show text_cosmetic for each flag.",
+      "Yes": "For rules with prescribed_path_applies=true show prescribed_text instead of text_cosmetic and never show 'stop using' wording. Mercury and unlisted/unverifiable products always use text_cosmetic."
+    },
+    "prescribed_text": "Since a doctor prescribed this, please follow your doctor's instructions. Do not stop or change it on your own. SafeSkin cannot assess prescribed medicines. If you have worries about this product or your skin, ask the doctor or pharmacist who gave it to you.",
+    "report_field": "Record the answer in the doctor report."
+  },
+  "urgent_red_flag_symptoms": {
+    "symptoms": [
+      "Spreading warmth or redness of the face",
+      "Facial swelling",
+      "Pus or open sores",
+      "Fever",
+      "Severe pain"
+    ],
+    "alert_text": "These symptoms can indicate a serious problem. Seek urgent medical care now. Do not wait for an app result.",
+    "behaviour": "Show immediately and stop the normal flow."
+  },
+  "rules": [
+    {
+      "id": "HG-001",
+      "canonical_name": "Mercury",
+      "aliases": [
+        "Mercury",
+        "metallic mercury",
+        "mercury metal"
+      ],
+      "short_aliases": [
+        "Hg"
+      ],
+      "category": "RED_BANNED_TOXIC",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": false,
+      "text_cosmetic": "This product lists mercury as an ingredient. Under PS 3228-2017, mercury must not be added to cosmetic skin creams and the maximum allowed level is 1 ppm. SafeSkin only reads the label text; it does not measure the amount of mercury in the product. Stop applying it and speak to a dermatologist or pharmacist.",
+      "source": "PS 3228-2017 Table 1: Mercury (as Hg) max 1 ppm; Foreword 0.3 and Def 2.3: mercury shall not be added as an ingredient. Label match only — no concentration measured.",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "HG-002",
+      "canonical_name": "Ammoniated mercury",
+      "aliases": [
+        "Ammoniated mercury",
+        "white precipitate",
+        "ammoniated Hg"
+      ],
+      "short_aliases": [],
+      "category": "RED_BANNED_TOXIC",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": false,
+      "text_cosmetic": "This product lists a mercury compound. Under PS 3228-2017, mercury compounds must not be added to cosmetic skin creams. SafeSkin only reads the label text; it does not measure mercury content. Stop applying it and speak to a dermatologist or pharmacist.",
+      "source": "PS 3228-2017 Table 1: Mercury (as Hg) max 1 ppm; Foreword 0.3 and Def 2.3: mercury shall not be added as an ingredient / should not include Mercury.",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "HG-003",
+      "canonical_name": "Mercurous chloride",
+      "aliases": [
+        "Mercurous chloride",
+        "Calomel"
+      ],
+      "short_aliases": [],
+      "category": "RED_BANNED_TOXIC",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": false,
+      "text_cosmetic": "This product lists a mercury compound. Under PS 3228-2017, mercury compounds must not be added to cosmetic skin creams. SafeSkin only reads the label text; it does not measure mercury content. Stop applying it and speak to a dermatologist or pharmacist.",
+      "source": "PS 3228-2017 Table 1: Mercury (as Hg) max 1 ppm; Foreword 0.3 and Def 2.3: mercury shall not be added as an ingredient / should not include Mercury.",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "HG-004",
+      "canonical_name": "Mercuric chloride",
+      "aliases": [
+        "Mercuric chloride",
+        "corrosive sublimate"
+      ],
+      "short_aliases": [],
+      "category": "RED_BANNED_TOXIC",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": false,
+      "text_cosmetic": "This product lists a mercury compound. Under PS 3228-2017, mercury compounds must not be added to cosmetic skin creams. SafeSkin only reads the label text; it does not measure mercury content. Stop applying it and speak to a dermatologist or pharmacist.",
+      "source": "PS 3228-2017 Table 1: Mercury (as Hg) max 1 ppm; Foreword 0.3 and Def 2.3: mercury shall not be added as an ingredient / should not include Mercury.",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true,
+      "note": "Do not alias 'mercury chloride': it is ambiguous between mercurous and mercuric chloride."
+    },
+    {
+      "id": "STER-001",
+      "canonical_name": "Clobetasol propionate",
+      "aliases": [
+        "Clobetasol propionate",
+        "Clobetasol Prop. BP",
+        "Clobetasol",
+        "Clobetasol 17-propionate"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists a potent steroid that normally needs a prescription and medical supervision. If you have used it regularly on your face, do not stop suddenly without advice. Please see a dermatologist.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3: corticosteroid shall not be added / should not include Corticosteroids. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "STER-002",
+      "canonical_name": "Betamethasone valerate",
+      "aliases": [
+        "Betamethasone valerate",
+        "Betamethasone Val.",
+        "Betamethasone valerate BP"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists a prescription-only steroid. If you have used it regularly on your face, do not stop suddenly without advice. Please see a dermatologist.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3: corticosteroid shall not be added / should not include Corticosteroids. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true,
+      "note": "Generic 'Betamethasone' without salt is handled by STER-002B so we do not incorrectly claim the salt is valerate."
+    },
+    {
+      "id": "STER-003",
+      "canonical_name": "Betamethasone dipropionate",
+      "aliases": [
+        "Betamethasone dipropionate",
+        "Betamethasone Diprop.",
+        "Betamethasone as Dipropionate"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists a prescription-only steroid. If you have used it regularly on your face, do not stop suddenly without advice. Please see a dermatologist.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3: corticosteroid shall not be added / should not include Corticosteroids. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "STER-004",
+      "canonical_name": "Mometasone furoate",
+      "aliases": [
+        "Mometasone furoate",
+        "Mometasone"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists a prescription-only steroid. If you have used it regularly on your face, do not stop suddenly without advice. Please see a dermatologist.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3: corticosteroid shall not be added / should not include Corticosteroids. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "STER-005",
+      "canonical_name": "Fluocinonide",
+      "aliases": [
+        "Fluocinonide"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists a prescription-only steroid. If you have used it regularly on your face, do not stop suddenly without advice. Please see a dermatologist.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3: corticosteroid shall not be added / should not include Corticosteroids. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "STER-006",
+      "canonical_name": "Hydrocortisone",
+      "aliases": [
+        "Hydrocortisone",
+        "Hydrocortisone acetate"
+      ],
+      "short_aliases": [
+        "HC"
+      ],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists hydrocortisone, a lower-potency steroid that DRAP treats as a prescription-only corticosteroid. DRAP has declared a cosmetic cream containing undeclared hydrocortisone to be unregistered/falsified. If you have used it regularly on your face, ask a pharmacist or dermatologist how to stop safely.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent. DRAP Rapid Alert I/S/01-26-128 (14 Jan 2026): hydrocortisone in Eventone-C Cream declared unregistered/falsified (https://www.dra.gov.pk/?p=78549).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "STER-007",
+      "canonical_name": "Dexamethasone",
+      "aliases": [
+        "Dexamethasone",
+        "Dexamethasone phosphate"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists a prescription steroid. If you have used it regularly on your face, ask a dermatologist before stopping.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3: corticosteroid shall not be added / should not include Corticosteroids. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "STER-008",
+      "canonical_name": "Prednisolone",
+      "aliases": [
+        "Prednisolone",
+        "Prednisolone acetate"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists a prescription steroid. If you have used it regularly on your face, ask a dermatologist before stopping.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3: corticosteroid shall not be added / should not include Corticosteroids. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "CAUT-001",
+      "canonical_name": "Hydroquinone",
+      "aliases": [
+        "Hydroquinone",
+        "1,4-dihydroxybenzene",
+        "Hydroquinone BP"
+      ],
+      "short_aliases": [
+        "HQ"
+      ],
+      "category": "AMBER_NOT_PERMITTED_COSMETIC",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "Hydroquinone shall be absent from cosmetic skin creams under PS 3228-2017. It is used in some prescription treatments, so a product listing it should not be sold as a cosmetic. Ask a dermatologist or pharmacist before continuing. Use sun protection and log changes with guided photos. This is not a diagnosis.",
+      "source": "PS 3228-2017 Table 1: Hydroquinone – Shall be absent; Foreword 0.3 and Def 2.3: hydroquinone shall not be added as an ingredient / should not include Hydroquinone.",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true,
+      "team_decision": "Kept AMBER_NOT_PERMITTED_COSMETIC because legitimate prescription use exists. Standard text is now verified: Hydroquinone shall be absent."
+    },
+    {
+      "id": "CAUT-002",
+      "canonical_name": "Tretinoin",
+      "aliases": [
+        "Tretinoin",
+        "Retinoic acid",
+        "all-trans retinoic acid"
+      ],
+      "short_aliases": [],
+      "category": "AMBER_CAUTION",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "These can cause irritation and sun sensitivity. Use sun protection and stop if irritation is severe. Log changes with guided photos.",
+      "source": "Clinical caution (irritation, photosensitivity). Regulatory status in cosmetics in Pakistan to verify.",
+      "source_status": "to_verify",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "CAUT-003",
+      "canonical_name": "Alpha-hydroxy acids",
+      "aliases": [
+        "Glycolic acid",
+        "Lactic acid",
+        "Alpha hydroxy acid"
+      ],
+      "short_aliases": [],
+      "category": "AMBER_CAUTION",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "These may cause irritation or peeling. Use sun protection and monitor your skin.",
+      "source": "Clinical caution at higher concentrations",
+      "source_status": "clinical_note",
+      "review_date": "2026-11",
+      "enabled": false,
+      "note": "Disabled for the MVP: the label rarely shows concentration, so this would flag many ordinary products. Enable later with a concentration rule."
+    },
+    {
+      "id": "UNLIST-001",
+      "canonical_name": "No ingredients listed / unverifiable",
+      "category": "AMBER_UNLISTED",
+      "trigger_type": "no_ingredient_panel_detected",
+      "triggers": [
+        "No ingredient panel detected by OCR",
+        "User selects 'no label'",
+        "Completely illegible label",
+        "Unbranded jar or 'formula cream'"
+      ],
+      "prescribed_path_applies": false,
+      "text_cosmetic": "We cannot verify the ingredients in this product. Unlabelled creams may contain hidden steroids or mercury. Consider stopping use and speaking to a dermatologist or pharmacist.",
+      "source": "Project safety design (not a regulatory citation)",
+      "source_status": "design_decision",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "GREEN-001",
+      "canonical_name": "No restricted matches",
+      "category": "GREEN_NO_FLAGS",
+      "trigger_type": "no_other_flag_and_panel_read",
+      "prescribed_path_applies": false,
+      "text_cosmetic": "No restricted ingredients were matched from our current list. This is not a safety guarantee. Patch test, and stop if irritation occurs. Always check the full label yourself.",
+      "source": "No match against the current curated list",
+      "source_status": "design_decision",
+      "review_date": "2026-11",
+      "enabled": true
+    },
+    {
+      "id": "STER-002B",
+      "canonical_name": "Betamethasone (salt not stated)",
+      "aliases": [
+        "Betamethasone"
+      ],
+      "short_aliases": [],
+      "category": "RED_PRESCRIPTION_STEROID",
+      "product_types": [
+        "cosmetic",
+        "fairness_cream",
+        "skin_lightening",
+        "beauty_cream"
+      ],
+      "concentration_condition": null,
+      "prescribed_path_applies": true,
+      "text_cosmetic": "This product lists betamethasone (salt form not stated on the label). Betamethasone is a prescription-only corticosteroid. If you have used it regularly on your face, do not stop suddenly without advice. Please see a dermatologist.",
+      "source": "PS 3228-2017 Table 1: Corticosteroid substance – Shall be absent; Foreword 0.3 and Def 2.3. DRAP Rapid Alert I/S/01-26-128 (betamethasone example).",
+      "source_status": "verified",
+      "review_date": "2026-11",
+      "enabled": true,
+      "note": "Used when the label only says Betamethasone without specifying valerate or dipropionate."
+    }
+  ],
+  "matching_policy": {
+    "scope": "Match only inside the detected ingredient panel text, not product names or marketing claims.",
+    "normalization": "Lowercase; strip punctuation and pharmaceutical suffixes (BP, USP); optional suggested fixes for common OCR confusions (0/O, 1/l) shown to the user for confirmation; match whole words or whole ingredient names only after user-confirmed text.",
+    "short_aliases": "Entries in short_aliases (Hg, HC, HQ) match only when they stand alone as a separate list item (between commas, semicolons or line breaks). Never match them inside another word.",
+    "fuzzy": "Use fuzzy matching only for long names (for example clobetasol) with a high similarity threshold. Always show the matched text.",
+    "user_review": "Show the text that triggered each flag. The user can edit the OCR text and re-run the check.",
+    "multiple_flags": "Show all applicable flags.",
+    "priority_order": [
+      "RED_BANNED_TOXIC",
+      "RED_PRESCRIPTION_STEROID",
+      "AMBER_NOT_PERMITTED_COSMETIC",
+      "AMBER_UNLISTED",
+      "AMBER_CAUTION",
+      "GREEN_NO_FLAGS"
+    ],
+    "green_rule": "Show GREEN only when the ingredient panel was read and no other rule matched.",
+    "note": "A match is a flag for review, not a confirmed finding about the product's true content.",
+    "ocr_handling": "Always preserve the original OCR text. Any automatic normalisation or character substitution (for example 0/O, 1/l) must be shown to the user as a suggested correction. The user confirms or edits the text before classification runs. Never silently alter the extracted text."
+  },
+  "changelog": [
+    "2.1: added alias 'Betamethasone' (salt not stated) to STER-002 so labels that only say 'Betamethasone' are flagged. Longer, more specific aliases win when they overlap.",
+    "2.2: Verified exact wording from official PS 3228-2017 PDF – Table 1 (Mercury max 1 ppm; Hydroquinone Shall be absent; Corticosteroid substance Shall be absent); Foreword 0.3 and Definition 2.3. Updated source_status to verified for mercury, all steroids, and hydroquinone.",
+    "2.3: Fixed Betamethasone generic alias (new STER-002B for salt-not-stated); mercury text no longer implies measured concentration; matching_policy now requires user confirmation of any OCR normalisation."
+  ]
+}

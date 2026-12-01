@@ -12,11 +12,22 @@ Work branch: `backend/checkpoint-01-matcher-api`. Base: `84e99bb` on `main`.
 
 ## 1 — Shared-rules matcher and API
 
-Status: in progress.
+Status: complete (local checkpoint).
 
 Deliverables: unchanged `rules_v2.3.json`, deterministic TypeScript matcher, the agreed check request/response shape, strict bounded request validation, health endpoint, reference-conformance and endpoint tests, API documentation.
 
 Acceptance: supplied Python unit cases pass; TypeScript agrees with the Python reference on unit cases and expanded aliases/contexts; invalid inputs are rejected; lint and production build pass; built HTTP endpoints are smoke-tested.
+
+Verified results:
+
+- Original Python reference: 26/26 unit cases pass against the copied master.
+- Node tests: 366/366 pass, including 347 independent Python-reference comparison cases and API/input/privacy checks.
+- Actual production server: 20/20 HTTP smoke checks pass, covering check/health endpoints, error statuses, fuzzy and prescribed paths, and the seven existing page routes.
+- `npm run lint`, `npm run build`, and `git diff --check` pass.
+- The rules file retains original SHA-256 `0df8805b4cf64120a797db357cff26ed82cb9cb1d2b29a6ea4c3d3560b140df1`.
+- Existing frontend screens remain on their original matcher until checkpoint 3; do not describe the end-to-end integration or report export as done.
+
+Implementation note: this Next.js project enables Cache Components; use its default Node runtime and omit a route-level `runtime` export, per the installed framework guide. No project-wide configuration was changed to accommodate the API.
 
 ## 2 — Report export
 
