@@ -1,9 +1,19 @@
-"use client";
+﻿"use client";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { History, Megaphone, RotateCcw } from "lucide-react";
-import { saveCheck } from "@/lib/client-store";
+import { Download, History, Megaphone, RotateCcw, ShieldCheck } from "lucide-react";
+import {
+  clearDraft,
+  getDraftSnapshot,
+  getHistoryOptInSnapshot,
+  getServerDraft,
+  getServerHistoryOptIn,
+  saveCheck,
+  setHistoryOptIn,
+  subscribeStore,
+} from "@/lib/client-store";
+import { SAMPLES } from "@/lib/samples";
 import { TopBar } from "@/components/TopBar";
 import { StepProgress } from "@/components/StepProgress";
 import { TierChip } from "@/components/TierChip";
@@ -22,60 +32,65 @@ const NEXT_ACTIONS = [
   "Stop use and seek advice if irritation appears.",
 ];
 
-function readPrescribed(raw: string | null): Prescribed {
-  return raw === "yes" || raw === "not_sure" ? raw : "no";
-}
-
-function subscribe() {
-  return () => {};
-}
-
-function getSnapshot() {
-  if (typeof window === "undefined") return "";
-  return JSON.stringify([
-    sessionStorage.getItem("ss_text") ?? "",
-    sessionStorage.getItem("ss_panel") !== "false",
-    sessionStorage.getItem("ss_presc"),
-  ]);
-}
-
-function getServerSnapshot() {
-  return "";
+function readPrescribed(value: Prescribed | null): Prescribed | null {
+  return value === "yes" || value === "no" || value === "not_sure" ? value : null;
 }
 
 export default function ResultStep() {
   const router = useRouter();
-  const key = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const snapshot = useMemo(() => {
-    if (!key) return null;
-    const [text, panel, rawPresc] = JSON.parse(key) as [string, boolean, string | null];
-    const presc = readPrescribed(rawPresc);
-    return { text, panel, presc, res: simpleCheck(text, panel, presc) };
-  }, [key]);
-
+  const draft = useSyncExternalStore(subscribeStore, getDraftSnapshot, getServerDraft);
+  const historyOptIn = useSyncExternalStore(subscribeStore, getHistoryOptInSnapshot, getServerHistoryOptIn);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState("");
   const savedRef = useRef(false);
+  const presc = readPrescribed(draft.prescribed);
 
   useEffect(() => {
-    if (!snapshot || savedRef.current) return;
+    if (!draft.confirmed) { router.replace("/check"); return; }
+    if (!presc) { router.replace("/check/prescribed"); }
+  }, [draft.confirmed, presc, router]);
+
+  const res = useMemo(() => {
+    if (!draft.confirmed || !presc) return null;
+    return simpleCheck(draft.text, draft.hasPanel, presc);
+  }, [draft.confirmed, draft.hasPanel, draft.text, presc]);
+
+  const isBuiltInExample = useMemo(() => {
+    const normalized = draft.text.replace(/\s+/g, " ").trim().toLowerCase();
+    return SAMPLES.some((s) => s.hasPanel === draft.hasPanel && s.text.replace(/\s+/g, " ").trim().toLowerCase() === normalized);
+  }, [draft.hasPanel, draft.text]);
+
+  useEffect(() => {
+    if (!res || !presc || !historyOptIn || savedRef.current) return;
     savedRef.current = true;
-    const next = saveCheck({
-      labelText: snapshot.text,
-      hasPanel: snapshot.panel,
-      prescribed: snapshot.presc,
-      result: snapshot.res,
-    });
+    const next = saveCheck({ labelText: draft.text, hasPanel: draft.hasPanel, prescribed: presc, result: res });
     setSavedId(next[0]?.id ?? null);
-  }, [snapshot]);
+    setSaveNotice("Saved on this device.");
+  }, [draft.hasPanel, draft.text, historyOptIn, presc, res]);
 
-  if (!snapshot) return (
-    <div>
-      <TopBar back />
-      <main className="p-5 text-sm text-ink-mute">Loading…</main>
-    </div>
-  );
+  function toggleHistoryOptIn(value: boolean) {
+    setHistoryOptIn(value);
+    if (!value) { setSaveNotice("Local history is off. This review will not be saved."); return; }
+    if (res && presc && !savedRef.current) {
+      savedRef.current = true;
+      const next = saveCheck({ labelText: draft.text, hasPanel: draft.hasPanel, prescribed: presc, result: res });
+      setSavedId(next[0]?.id ?? null);
+      setSaveNotice("Saved on this device.");
+    } else if (savedRef.current) {
+      setSaveNotice("Saved on this device.");
+    }
+  }
 
-  const { res, presc } = snapshot;
+  function downloadPdf() {
+    window.print();
+  }
+
+  function startOver() {
+    clearDraft();
+    router.push("/check");
+  }
+
+  if (!res || !presc) return <><TopBar back /><main className="p-5 text-sm text-ink-mute">Loading…</main></>;
 
   return (
     <div>
@@ -92,12 +107,15 @@ export default function ResultStep() {
             <p className="mt-2 text-xs text-ink-soft">{TIER_REASONS[res.top]}</p>
           </div>
 
+          <div className="mt-3 rounded-lg border border-surface-edge bg-surface-dim px-3 py-2 text-[11px] leading-relaxed text-ink-mute">
+            <strong className="text-ink-soft">Local rule check.</strong> This result was generated on this device from the confirmed text you entered. No photo, raw OCR text, or label data was sent to a server.
+            {isBuiltInExample ? " Built-in example: shown as a local preview only." : ""}
+          </div>
+
           {res.claims.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <Megaphone className="h-3.5 w-3.5 text-warn-700" />
-              {res.claims.map((claim) => (
-                <span key={claim} className="claim-badge">{claim}</span>
-              ))}
+              {res.claims.map((claim) => <span key={claim} className="claim-badge">{claim}</span>)}
             </div>
           )}
 
@@ -112,8 +130,24 @@ export default function ResultStep() {
             {res.flags.map((f, i) => <FlagCard key={i} flag={f} />)}
           </div>
 
+          <div className="card mt-4 p-4">
+            <div className="eyebrow text-brand-600">Save & export</div>
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={historyOptIn} onChange={(e) => toggleHistoryOptIn(e.target.checked)} className="mt-1" />
+              <span>
+                <span className="block font-medium">Save this review on this device (optional)</span>
+                <span className="block text-xs text-ink-mute">Stored locally in your browser. You can delete all saved data from History.</span>
+              </span>
+            </label>
+            {saveNotice ? <p className="mt-2 text-xs text-ink-mute">{saveNotice}</p> : null}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={downloadPdf} className="btn-outline inline-flex items-center gap-2"><Download className="h-3.5 w-3.5" /> Download PDF</button>
+              {savedId ? <Link href={`/history?check=${savedId}`} className="btn-ghost inline-flex items-center gap-2"><History className="h-3.5 w-3.5" /> View saved record</Link> : null}
+            </div>
+          </div>
+
           <p className="mt-4 text-xs text-ink-mute">
-            SafeSkin only reads label text. It cannot detect undeclared ingredients, measure amounts, diagnose, or give medical advice.
+            SafeSkin only reads label text. It cannot detect undeclared ingredients, measure amounts, diagnose, or give medical advice. Real-label OCR accuracy is not clinically validated.
           </p>
         </div>
 
@@ -130,18 +164,13 @@ export default function ResultStep() {
               ))}
             </ul>
             <div className="mt-4 flex flex-col gap-2">
-              <button onClick={() => router.push("/check")} className="btn-primary flex items-center justify-center gap-2">
-                <RotateCcw className="h-3.5 w-3.5" /> Check another
-              </button>
+              <button onClick={startOver} className="btn-primary flex items-center justify-center gap-2"><RotateCcw className="h-3.5 w-3.5" /> Check another</button>
               <button onClick={() => router.push("/")} className="btn-outline">Home</button>
-              {savedId ? (
-                <Link href={`/history?check=${savedId}`} className="btn-ghost flex items-center justify-center gap-2">
-                  <History className="h-3.5 w-3.5" /> View saved record
-                </Link>
-              ) : null}
-              <Link href="/history" className="btn-ghost flex items-center justify-center gap-2">
-                <History className="h-3.5 w-3.5" /> All checks
-              </Link>
+              <Link href="/history" className="btn-ghost flex items-center justify-center gap-2"><History className="h-3.5 w-3.5" /> All checks</Link>
+            </div>
+            <div className="mt-4 border-t border-surface-edge pt-3 text-[11px] text-ink-mute flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-safe-600" />
+              <span>Privacy: only the confirmed label text you typed was used for this local check. Photos are not uploaded.</span>
             </div>
           </div>
         </aside>
