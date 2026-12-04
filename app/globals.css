@@ -188,6 +188,7 @@ body::before {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   padding: 0.625rem 1rem;
   border-radius: 0.75rem;
   font-size: 0.875rem;
@@ -195,6 +196,8 @@ body::before {
   cursor: pointer;
   border: none;
   transition: all 0.15s ease;
+  white-space: normal;
+  text-align: center;
 }
 .btn:disabled,
 .btn-primary:disabled,

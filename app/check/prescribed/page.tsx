@@ -40,7 +40,7 @@ export default function PrescribedStep() {
   return (
     <>
       <TopBar back />
-      <main className="px-5 pt-5 md:px-0">
+      <main className="px-5 pt-5 pb-8 md:px-0">
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="eyebrow text-brand-600">Step 2 of 3</div>
@@ -64,9 +64,9 @@ export default function PrescribedStep() {
         <div className="card mt-5 p-4 text-xs leading-relaxed text-ink-soft">
           <strong className="font-semibold">Why we ask:</strong> the same ingredient can need very different next steps depending on whether a clinician is already supervising its use.
         </div>
-        <div className="mt-5 flex gap-3">
-          <button onClick={() => { saveDraft({ prescribed: selected }); router.push("/check"); }} className="btn-outline flex-1">Back</button>
-          <button onClick={submit} className="btn-primary flex-1">Check ingredients</button>
+        <div className="mt-5 flex flex-col gap-3 pb-2 sm:flex-row">
+          <button type="button" onClick={() => { saveDraft({ prescribed: selected }); router.push("/check"); }} className="btn-outline flex-1">Back</button>
+          <button type="button" onClick={submit} className="btn-primary flex-1">Check ingredients</button>
         </div>
       </main>
     </>

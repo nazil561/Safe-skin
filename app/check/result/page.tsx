@@ -95,7 +95,7 @@ export default function ResultStep() {
   return (
     <div>
       <TopBar back />
-      <main className="px-5 pt-5 md:px-0 md:grid md:grid-cols-[minmax(0,1fr)_280px] md:gap-6">
+      <main className="px-5 pt-5 pb-8 md:px-0 md:grid md:grid-cols-[minmax(0,1fr)_280px] md:gap-6">
         <div>
           <div className="flex items-center justify-between gap-3">
             <div className="eyebrow text-brand-600">Step 3 of 3 · result</div>
@@ -140,9 +140,9 @@ export default function ResultStep() {
               </span>
             </label>
             {saveNotice ? <p className="mt-2 text-xs text-ink-mute">{saveNotice}</p> : null}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={downloadPdf} className="btn-outline inline-flex items-center gap-2"><Download className="h-3.5 w-3.5" /> Download PDF</button>
-              {savedId ? <Link href={`/history?check=${savedId}`} className="btn-ghost inline-flex items-center gap-2"><History className="h-3.5 w-3.5" /> View saved record</Link> : null}
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <button type="button" onClick={downloadPdf} className="btn-outline inline-flex items-center justify-center gap-2"><Download className="h-3.5 w-3.5" /> Download PDF</button>
+              {savedId ? <Link href={`/history?check=${savedId}`} className="btn-ghost inline-flex items-center justify-center gap-2"><History className="h-3.5 w-3.5" /> View saved record</Link> : null}
             </div>
           </div>
 
@@ -164,8 +164,8 @@ export default function ResultStep() {
               ))}
             </ul>
             <div className="mt-4 flex flex-col gap-2">
-              <button onClick={startOver} className="btn-primary flex items-center justify-center gap-2"><RotateCcw className="h-3.5 w-3.5" /> Check another</button>
-              <button onClick={() => router.push("/")} className="btn-outline">Home</button>
+              <button type="button" onClick={startOver} className="btn-primary flex items-center justify-center gap-2"><RotateCcw className="h-3.5 w-3.5" /> Check another</button>
+              <button type="button" onClick={() => router.push("/")} className="btn-outline">Home</button>
               <Link href="/history" className="btn-ghost flex items-center justify-center gap-2"><History className="h-3.5 w-3.5" /> All checks</Link>
             </div>
             <div className="mt-4 border-t border-surface-edge pt-3 text-[11px] text-ink-mute flex items-start gap-2">

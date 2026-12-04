@@ -72,7 +72,10 @@ export default function CheckStep1() {
       setOcrMessage("Text extracted on this device. Review it below before continuing.");
     } catch {
       setOcrState("error");
-      setOcrMessage("We could not read that image. Type the ingredients below instead.");
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      setOcrMessage(offline
+        ? "OCR needs the Tesseract model files (first use may download from jsDelivr). You appear offline — connect once or type the ingredients below."
+        : "We could not read that image. Check your connection (first OCR use may download model files) or type the ingredients below instead.");
     }
   }
 
@@ -101,7 +104,7 @@ export default function CheckStep1() {
   return (
     <>
       <TopBar back />
-      <main className="px-5 pt-5 md:px-0 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(260px,0.7fr)] xl:gap-8">
+      <main className="px-5 pt-5 pb-8 md:px-0 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(260px,0.7fr)] xl:gap-8">
         <div>
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -135,7 +138,7 @@ export default function CheckStep1() {
             <p className="mt-2 text-[11px] leading-relaxed text-ink-mute">OCR runs in your browser. The photo stays on this device; Tesseract worker/model files may be fetched from jsDelivr. No image or OCR text is sent to SafeSkin.</p>
           </section>
           <label htmlFor="label-text" className="mt-4 block text-sm font-semibold">Ingredient text</label>
-          <textarea id="label-text" value={text} onChange={(e) => updateText(e.target.value)} rows={5} className="input mt-1 resize-y" placeholder="e.g. Aqua, Glycerin, Niacinamide…" />
+          <textarea id="label-text" value={text} onChange={(e) => updateText(e.target.value)} rows={5} className="input mt-1 min-h-[120px] resize-y text-base sm:text-sm" placeholder="e.g. Aqua, Glycerin, Niacinamide…" />
           <AmbiguityPanel items={ambig} />
           <label className="mt-4 flex items-start gap-2 rounded-xl border border-surface-edge bg-surface-dim p-3 text-sm">
             <input type="checkbox" checked={hasPanel} onChange={(e) => updatePanel(e.target.checked)} className="mt-1" />
@@ -145,9 +148,9 @@ export default function CheckStep1() {
             <input type="checkbox" checked={confirmed} onChange={(e) => { setConfirmed(e.target.checked); saveDraft({ text, hasPanel, confirmed: e.target.checked }); }} className="mt-1" />
             I have read and corrected the text above and confirmed it matches the physical label.
           </label>
-          <div className="mt-5 flex gap-3">
-            <button onClick={() => router.push("/")} className="btn-outline flex-1">Cancel</button>
-            <button onClick={next} disabled={!confirmed} className="btn-primary flex-1">Continue</button>
+          <div className="mt-5 flex flex-col gap-3 pb-2 sm:flex-row">
+            <button type="button" onClick={() => router.push("/")} className="btn-outline flex-1">Cancel</button>
+            <button type="button" onClick={next} disabled={!confirmed} className="btn-primary flex-1">Continue</button>
           </div>
         </div>
         <aside className="hidden xl:block">

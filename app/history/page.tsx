@@ -36,7 +36,7 @@ export default function HistoryPage() {
   return (
     <>
       <TopBar back />
-      <main className="px-5 pt-5 md:px-0">
+      <main className="px-5 pt-5 pb-8 md:px-0">
         <div className="relative overflow-hidden rounded-xl2 border border-surface-edge bg-surface p-5 md:p-6">
           <div className="ambient-orb -right-8 -top-10 h-36 w-36 bg-brand-200" />
           <div className="relative flex flex-wrap items-end justify-between gap-4">
@@ -68,7 +68,7 @@ export default function HistoryPage() {
                     <div className="eyebrow text-brand-600">Selected record</div>
                     <div className="mt-2"><TierChip tier={selected.result.top} /></div>
                   </div>
-                  <button onClick={() => setManualId(null)} className="btn-ghost flex items-center gap-1.5"><ArrowLeft className="h-3.5 w-3.5" /> Back to list</button>
+                  <button type="button" onClick={() => setManualId(null)} className="btn-ghost flex items-center gap-1.5"><ArrowLeft className="h-3.5 w-3.5" /> Back to list</button>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-ink-mute">
                   <span>{formatDate(selected.createdAt)}</span>
@@ -89,9 +89,9 @@ export default function HistoryPage() {
               </section>
             ) : null}
 
-            <div className="mt-5 flex items-center justify-between gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <div className="section-label eyebrow">All records</div>
-              <button onClick={() => { clearAllLocalData(); setManualId(null); }} className="flex items-center gap-1.5 text-xs font-semibold text-danger-700">
+              <button type="button" onClick={() => { clearAllLocalData(); setManualId(null); }} className="flex items-center gap-1.5 text-xs font-semibold text-danger-700">
                 <Trash2 className="h-3.5 w-3.5" /> Delete all
               </button>
             </div>
@@ -107,7 +107,7 @@ export default function HistoryPage() {
                     </span>
                   </button>
                   <TierChip tier={item.result.top} />
-                  <button onClick={() => { removeCheck(item.id); if (selectedId === item.id) setManualId(null); }} aria-label="Delete record" className="grid h-8 w-8 place-items-center rounded-lg text-ink-mute hover:bg-danger-50 hover:text-danger-700">
+                  <button type="button" onClick={() => { removeCheck(item.id); if (selectedId === item.id) setManualId(null); }} aria-label="Delete record" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-mute hover:bg-danger-50 hover:text-danger-700">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
