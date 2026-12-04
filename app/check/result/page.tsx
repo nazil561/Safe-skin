@@ -97,7 +97,7 @@ export default function ResultStep() {
       <TopBar back />
       <main className="px-5 pt-5 pb-8 md:px-0 md:grid md:grid-cols-[minmax(0,1fr)_280px] md:gap-6">
         <div>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="eyebrow text-brand-600">Step 3 of 3 · result</div>
             <StepProgress step={3} />
           </div>

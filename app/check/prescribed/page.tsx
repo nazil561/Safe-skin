@@ -41,8 +41,8 @@ export default function PrescribedStep() {
     <>
       <TopBar back />
       <main className="px-5 pt-5 pb-8 md:px-0">
-        <div className="flex items-center justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div className="eyebrow text-brand-600">Step 2 of 3</div>
             <h2 className="display mt-1 text-xl font-semibold md:text-2xl">Was this prescribed?</h2>
           </div>
