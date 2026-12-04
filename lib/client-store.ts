@@ -1,12 +1,17 @@
+import type { MatchResult, PrescriptionAnswer } from "@/lib/check-contract";
 import type { CheckResult, Prescribed } from "@/lib/rules";
+import { clearCheckDraft } from "@/lib/check-session";
+
+export type SavedResult = CheckResult | MatchResult;
 
 export type SavedCheck = {
   id: string;
   createdAt: string;
   labelText: string;
   hasPanel: boolean;
-  prescribed: Prescribed;
-  result: CheckResult;
+  prescribed: Prescribed | PrescriptionAnswer;
+  result: SavedResult;
+  resultMode?: "server" | "offline-sample";
 };
 
 export type SkinProfile = {
@@ -35,13 +40,14 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-function write(key: string, value: unknown) {
-  if (typeof window === "undefined") return;
+function write(key: string, value: unknown): boolean {
+  if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
     window.dispatchEvent(new Event("ss-store"));
+    return true;
   } catch {
-    return;
+    return false;
   }
 }
 
@@ -102,7 +108,7 @@ export function getSelectedCheckSnapshot(): string | null {
   return new URLSearchParams(window.location.search).get("check");
 }
 
-export function saveCheck(entry: Omit<SavedCheck, "id" | "createdAt">): SavedCheck[] {
+export function saveCheck(entry: Omit<SavedCheck, "id" | "createdAt">): { list: SavedCheck[]; id: string; persisted: boolean } {
   const saved: SavedCheck = {
     ...entry,
     id: typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -113,8 +119,8 @@ export function saveCheck(entry: Omit<SavedCheck, "id" | "createdAt">): SavedChe
   const next = [saved, ...loadChecks()].slice(0, 50);
   checksCache = next;
   checksLoaded = true;
-  write(CHECKS_KEY, next);
-  return next;
+  const persisted = write(CHECKS_KEY, next);
+  return { list: next, id: saved.id, persisted };
 }
 
 export function removeCheck(id: string): SavedCheck[] {
@@ -129,6 +135,12 @@ export function clearChecks(): void {
   checksCache = [];
   checksLoaded = true;
   write(CHECKS_KEY, []);
+}
+
+export function clearAllData(): void {
+  clearChecks();
+  saveProfile(EMPTY_PROFILE);
+  clearCheckDraft();
 }
 
 export function loadProfile(): SkinProfile {

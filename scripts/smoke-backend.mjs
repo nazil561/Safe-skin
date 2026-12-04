@@ -33,6 +33,9 @@ try {
   const post = (body, contentType = "application/json") => fetchLocal("/api/check", {
     method: "POST", headers: { "Content-Type": contentType }, body: typeof body === "string" ? body : JSON.stringify(body),
   });
+  const postReport = (body, contentType = "application/json") => fetchLocal("/api/report", {
+    method: "POST", headers: { "Content-Type": contentType }, body: typeof body === "string" ? body : JSON.stringify(body),
+  });
 
   const health = await fetchLocal("/api/health");
   assert.equal(health.status, 200);
@@ -66,6 +69,18 @@ try {
   assert.equal((await post({ raw_text: "Mercury", has_panel: true, prescribed: "no" })).status, 422); checks++;
   assert.equal((await post("x".repeat(33_000))).status, 413); checks++;
   assert.equal((await post("{}", "text/plain")).status, 415); checks++;
+  const report = await postReport({ confirmed_text: "Aqua, Clobetasol Propionate", has_panel: true, prescribed: "no" });
+  assert.equal(report.status, 200);
+  assert.equal(report.headers.get("content-type"), "application/pdf");
+  assert.equal(report.headers.get("cache-control"), "no-store");
+  assert.equal(report.headers.get("content-disposition"), 'attachment; filename="safeskin-report.pdf"');
+  const pdf = Buffer.from(await report.arrayBuffer()).toString("latin1");
+  assert.equal(pdf.slice(0, 8), "%PDF-1.4");
+  assert.ok(pdf.includes("Aqua, Clobetasol Propionate"));
+  assert.ok(pdf.includes("PS 3228-2017"));
+  checks++;
+  assert.equal((await fetchLocal("/api/report")).status, 405); checks++;
+  assert.equal((await postReport({ confirmed_text: "Mercury", has_panel: true, prescribed: "no", flags: [] })).status, 422); checks++;
   for (const path of ["/", "/check", "/check/prescribed", "/check/result", "/history", "/skin", "/eval"]) {
     const response = await fetchLocal(path);
     assert.equal(response.status, 200, `${path} must still serve`);

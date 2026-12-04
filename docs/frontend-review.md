@@ -1,6 +1,22 @@
 # Frontend review for the team
 
-Reviewed `main` at `84e99bb` against the Team Work Plan, User Stories, and Clinical & Regulatory Research Package v3.1. This is a source review; a physical-phone walkthrough and offline test have not yet been performed. Lint and production build pass on the untouched checkout.
+## Current integration checkpoint — 2026-12-04
+
+The Safe-skin branch now connects the three-step browser flow to the shared rules API and report endpoint. The result screen shows the rule version, match type, source status and approved matcher wording; it offers PDF download and optional local-history save. Draft text and prescription choice survive Back navigation, direct result routes are guarded, confirmation is invalidated on edits, raw OCR is kept separately, and the privacy acknowledgement is required before the server request.
+
+Verified in the current session: the workflow was exercised in the browser from synthetic sample through server result; Back navigation retained the answer; changing samples cleared confirmation; and the downloaded PDF parsed successfully. `npm test`, lint, and production build were also run. A physical-phone walkthrough, real-label photo OCR rehearsal, and controlled offline test remain unverified. Do not treat synthetic samples or the seven-case benchmark as clinical validation.
+
+### Remaining team checks
+
+- Mohammed: verify the flow at phone size on a real device; exercise one benign and one flagged label photo; confirm OCR/text and panel edits clear label confirmation, Back preserves the selected prescription answer, and offline fallback works only for unchanged synthetic examples.
+- Noor: prepare the short demo/presentation and submission materials from the verified build; include the limitations, synthetic-sample labeling, local history choice, and OCR asset-network disclosure. Finalize after phone QA.
+- GitHub tasks: [Noor's package issue](https://github.com/nazil561/Safe-skin/issues/1) is assigned. [Mohammed's acceptance issue](https://github.com/nazil561/Safe-skin/issues/2) is open but unassigned until his GitHub handle is confirmed.
+- The app fetches Tesseract worker/core and English model assets from jsDelivr on first OCR use. The image and recognized text remain in-browser and are not sent to that CDN. Self-hosting those assets and a full offline app shell are not implemented.
+- Guided photo capture/timeline/comparison remains outside the current flow; the team should record an explicit defer/cut decision before submission.
+
+## Baseline review (historical)
+
+The notes below describe the original `main` checkout at `84e99bb`, not the current integration branch. They are retained to show what changed and must not be treated as current status.
 
 ## Compact Discord update (frontend only)
 

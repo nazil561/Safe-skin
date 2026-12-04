@@ -81,4 +81,12 @@ npm test
 
 The tests assert the master's original SHA-256 hash, output equivalence and approved wording/source fidelity. This measures implementation conformance, not OCR accuracy, clinical validity or real-world safety. The source attachment's 23-item evaluation report describes a proposed/audited set; no annotated CSV or image dataset was supplied, so no measured held-out performance is claimed.
 
-After `npm run build`, run `npm run test:smoke` to test the real production server over HTTP. This uses a temporary loopback port and stops its own server afterward. Checkpoint 1 passes 366 Node tests, the original 26 Python unit cases, and 20 built-app HTTP checks. Physical-phone and offline-browser testing remain separate outstanding checks.
+After `npm run build`, run `npm run test:smoke` to test the real production server over HTTP. This uses a temporary loopback port and stops its own server afterward. At the original checkpoint 1, 366 Node tests, the original 26 Python unit cases, and 20 built-app HTTP checks passed. Physical-phone and offline-browser testing remain separate outstanding checks.
+
+## POST /api/report
+
+Accepts the same three-field JSON body and limits as `POST /api/check`. The server re-runs the authoritative matcher and returns a downloadable `application/pdf` report with the confirmed text, prescription answer, generated UTC timestamp, app/rules versions, match findings, approved rule wording, source verification status and limitations. Finding text and sources are derived from the shared rules; client-supplied findings are not accepted. Responses use `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`. The app does not store or log submitted request contents. Hosting access-log policies should be reviewed separately. The built-in PDF font supports Windows-1252; other characters are shown as explicit `[U+XXXX]` markers, and typographic punctuation is normalized to ASCII for broad PDF text-extractor compatibility.
+
+## Browser OCR network behavior
+
+Photo OCR runs in the browser with Tesseract.js. Its default browser setup fetches the pinned worker/core assets from jsDelivr and the English trained-data file from the Tesseract.js data CDN. The image and recognized text are not sent to those asset hosts. Only the user-confirmed ingredient text and panel/prescription answers are sent to SafeSkin's matching endpoint after the user acknowledges the data notice. OCR therefore needs network access on first use unless the browser already has the assets cached; an offline application shell and self-hosted OCR assets are not implemented.

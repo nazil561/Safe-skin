@@ -8,7 +8,7 @@ Work branch: `backend/checkpoint-01-matcher-api`. Base: `84e99bb` on `main`.
 - Complete: clean checkout, dependencies installed, existing lint and production build pass.
 - Complete: save a frontend-only team update in `docs/frontend-review.md`.
 - Finding: the current UI calls `lib/rules.ts`, a hard-coded browser matcher; no server API or report export exists in the reviewed base.
-- Existing dependency issue: `npm audit` reports critical advisory GHSA-ghv9-86vm-4v8m for `cross-spawn@7.0.6`, reached through development-only ESLint. Track a targeted tooling fix before final handoff; no automatic dependency-wide fix applied.
+- Baseline dependency issue: `npm audit` reported critical advisory [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) for development-only `cross-spawn@7.0.6` through ESLint. Resolved at checkpoint 2 with a targeted `cross-spawn@7.1.0` override; no broad dependency update was applied.
 
 ## 1 — Shared-rules matcher and API
 
@@ -25,29 +25,33 @@ Verified results:
 - Actual production server: 20/20 HTTP smoke checks pass, covering check/health endpoints, error statuses, fuzzy and prescribed paths, and the seven existing page routes.
 - `npm run lint`, `npm run build`, and `git diff --check` pass.
 - The rules file retains original SHA-256 `0df8805b4cf64120a797db357cff26ed82cb9cb1d2b29a6ea4c3d3560b140df1`.
-- Existing frontend screens remain on their original matcher until checkpoint 3; do not describe the end-to-end integration or report export as done.
+- At checkpoint 1, existing frontend screens remained on their original browser matcher. Checkpoint 3 is still pending; the report endpoint below is not yet connected to the result screen.
 
 Implementation note: this Next.js project enables Cache Components; use its default Node runtime and omit a route-level `runtime` export, per the installed framework guide. No project-wide configuration was changed to accommodate the API.
 
 ## 2 — Report export
 
-Status: pending.
+Status: complete locally for the backend endpoint; result-screen download integration remains pending.
 
-Deliverables: PDF export with date, app/rules versions, confirmed ingredient text, prescription answer, flags, sources and verification status, limitations and disclaimer. Generate findings from the authoritative rules, not client-supplied warning text. Cover PDF validity and required fields with tests.
+Completed: `POST /api/report` uses the shared strict request validation, runs the authoritative matcher on the server, and builds a no-store PDF with UTC date, app/rules versions, confirmed ingredient text, prescription answer, flags, approved wording, source status, limitations and disclaimer. Client-supplied findings are rejected. Reports paginate; characters outside the built-in Windows-1252 font are displayed as `[U+XXXX]` markers.
+
+Verified locally: 371/371 Node tests pass, lint and production build pass, 23/23 production HTTP smoke checks pass, `npm audit --audit-level=high` reports zero vulnerabilities, and `pypdf` successfully parsed a generated report and confirmed expected content. A narrow npm override pins the vulnerable development-only `cross-spawn` dependency to patched 7.1.0. No clinical rules or wording were changed.
 
 ## 3 — Integrate the existing frontend
 
-Status: pending.
+Status: complete locally for the browser flow; device-specific acceptance remains open.
 
-Deliverables: connect the confirmed-text flow to the shared matcher/API and export, preserve Back navigation state, prevent direct result-route bypass, retain raw OCR separately, disclose server-bound confirmed text, keep photo data local, use approved result copy, and preserve a bundled offline sample path.
+The result flow now calls the shared matcher, validates the returned shape, and exposes a PDF download. Draft state survives Back navigation; result routes require confirmation, consent, and an explicit prescription answer; edits invalidate confirmation; OCR text is kept separate from confirmed text; history is opt-in; and delete-all removes saved reviews, profile fields and the in-progress tab draft. An offline fallback is limited to unchanged built-in synthetic examples and is explicitly labelled; it cannot create a PDF or a saved “server matched” history record.
 
-Consent, guided photos and any other frontend gaps are tracked separately in `frontend-review.md`; do not imply those features exist merely because endpoints work.
+The first-use notice discloses confirmed text transmission and the third-party OCR asset downloads. The shared matcher supplies displayed result wording and source status instead of the former separate alternatives copy. Real-device OCR quality and physical-phone layout were not verified. The audit retains one type-scale warning from compact labels in existing data-dense screens; see `design/DIRECTION.md`.
+
+Guided photo capture/timeline/comparison and a verified offline application shell are not implemented. The team should decide whether to defer them explicitly before submission; the basic sample-only offline matcher is not a full offline experience.
 
 ## 4 — Demo and team handoff
 
 Status: pending.
 
-Deliverables: real-phone flow check, verified export, honest sample evaluation, fix remaining integration failures and tooling advisory, document deferred items, and prepare the reviewable branch for the team. No clinical validation is implied. No annotated image CSV or actual held-out images were present in the eight downloaded attachments; do not invent evaluation measurements.
+Deliverables: real-phone flow check, real label-photo OCR rehearsal, one controlled no-network sample check, verify the downloaded PDF on a phone, honest sample evaluation, document deferred features, then prepare the demo/submission package. Team issues: [Noor's demo/presentation/submission task](https://github.com/nazil561/Safe-skin/issues/1) is assigned to `nFatima-25`; [Mohammed's phone/OCR/offline acceptance task](https://github.com/nazil561/Safe-skin/issues/2) is unassigned until the team confirms his GitHub handle. Noor can begin planning now; final materials should follow phone QA. No clinical validation is implied. No annotated image CSV or actual held-out images were present in the eight downloaded attachments; do not invent evaluation measurements.
 
 ## Rules and project boundaries
 

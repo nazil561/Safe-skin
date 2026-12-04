@@ -1,11 +1,15 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
+import { Camera, Check, FileText, Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { StepProgress } from "@/components/StepProgress";
 import { AmbiguityPanel, detectAmbiguity } from "@/components/AmbiguityPanel";
 import { SAMPLES } from "@/lib/samples";
+import { clearCheckDraft, EMPTY_CHECK_DRAFT, getCheckDraftSnapshot, getServerCheckDraftSnapshot, readCheckDraft, subscribeCheckDraft, writeCheckDraft, type CheckDraft } from "@/lib/check-session";
 
 const SAMPLE_TONE: Record<string, string> = {
   "Steroid cream": "risk-red",
@@ -17,173 +21,275 @@ const SAMPLE_TONE: Record<string, string> = {
   "OCR typo": "risk-amber",
 };
 
-const RAIL_STEPS = [
-  "Transcribe the ingredient panel exactly as printed.",
-  "Confirm whether the product was prescribed to you.",
-  "Review flagged ingredients and the questions to ask.",
-];
-
 export default function CheckStep1() {
   const router = useRouter();
-  const [text, setText] = useState("");
-  const [hasPanel, setHasPanel] = useState(true);
-  const [confirmed, setConfirmed] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const draftSnapshot = useSyncExternalStore(subscribeCheckDraft, getCheckDraftSnapshot, getServerCheckDraftSnapshot);
+  const draft = useMemo(() => JSON.parse(draftSnapshot) as CheckDraft, [draftSnapshot]);
   const [ocrState, setOcrState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [ocrMessage, setOcrMessage] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<string | null>(null);
+  const ocrRunId = useRef(0);
 
-  const ambig = useMemo(() => detectAmbiguity(text, hasPanel), [text, hasPanel]);
+  const ambig = useMemo(() => detectAmbiguity(draft.text, draft.hasPanel), [draft.text, draft.hasPanel]);
 
   useEffect(() => () => {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
   }, []);
 
+  function setText(text: string) {
+    writeCheckDraft({ ...draft, text, confirmed: false, sampleLabel: null });
+  }
+
   async function readPhoto(file: File) {
+    const runId = ++ocrRunId.current;
+    writeCheckDraft({ ...draft, text: "", rawOcr: "", confirmed: false, sampleLabel: null });
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     const url = URL.createObjectURL(file);
     previewRef.current = url;
     setPreview(url);
     setOcrState("loading");
     setOcrMessage("Reading the label on this device…");
+    let worker: Awaited<ReturnType<typeof import("tesseract.js").createWorker>> | undefined;
     try {
       const { createWorker } = await import("tesseract.js");
-      const worker = await createWorker("eng");
+      worker = await createWorker("eng");
       const { data } = await worker.recognize(file);
-      await worker.terminate();
+      if (runId !== ocrRunId.current) return;
       const extracted = data.text.replace(/\s+/g, " ").trim();
       if (!extracted) throw new Error("No text found");
-      setText(extracted);
-      setConfirmed(false);
+      writeCheckDraft({ ...readCheckDraft(), text: extracted, rawOcr: data.text, confirmed: false, sampleLabel: null });
       setOcrState("done");
-      setOcrMessage("Text extracted. Review it below before continuing.");
+      setOcrMessage("Text extracted locally. Review and correct it before continuing.");
     } catch {
+      if (runId !== ocrRunId.current) return;
       setOcrState("error");
-      setOcrMessage("We could not read that image. Type the ingredients below instead.");
+      setOcrMessage("We could not read that image. Type the ingredient text instead.");
+    } finally {
+      if (worker) {
+        try {
+          await worker.terminate();
+        } catch {
+          // OCR has already been reported; worker cleanup must not mask its result.
+        }
+      }
     }
   }
 
-  function next() {
-    if (!confirmed) return;
-    sessionStorage.setItem("ss_text", text);
-    sessionStorage.setItem("ss_panel", String(hasPanel));
+  function chooseSample(sample: (typeof SAMPLES)[number]) {
+    ocrRunId.current += 1;
+    writeCheckDraft({
+      ...draft,
+      text: sample.text,
+      hasPanel: sample.hasPanel,
+      confirmed: false,
+      sampleLabel: sample.label,
+      rawOcr: "",
+    });
+    setOcrState("idle");
+    setOcrMessage("");
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = null;
+    setPreview(null);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function clearDraft() {
+    ocrRunId.current += 1;
+    clearCheckDraft();
+    writeCheckDraft({ ...EMPTY_CHECK_DRAFT });
+    setOcrState("idle");
+    setOcrMessage("");
+    setPreview(null);
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = null;
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  const canContinue = draft.confirmed && draft.consent && (!draft.hasPanel || draft.text.trim().length > 0);
+
+  function continueToContext() {
+    if (!canContinue) return;
+    writeCheckDraft(draft);
     router.push("/check/prescribed");
   }
 
   return (
     <>
       <TopBar back />
-      <main className="px-5 pt-5 md:px-0 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(260px,0.7fr)] xl:gap-8">
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <div className="eyebrow text-brand-600">Step 1 of 3</div>
-              <h2 className="display mt-1 text-xl font-semibold md:text-2xl">Capture the ingredient label</h2>
-            </div>
-            <StepProgress step={1} />
+      <motion.main
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.24 }}
+        className="check-page px-5 pb-10 pt-5 md:px-0"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="eyebrow text-brand-600">Step 1 of 3 · label</div>
+            <h1 className="display mt-1 text-2xl font-semibold md:text-3xl">Start with the label.</h1>
           </div>
-          <p className="mt-1 text-sm text-ink-soft">
-            Type or paste the ingredient list. Correct anything the app misreads before continuing.
-          </p>
-
-          <div className="section-label eyebrow mt-5">Try a sample</div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {SAMPLES.map((s) => (
-              <button key={s.label}
-                onClick={() => { setText(s.text); setHasPanel(s.hasPanel); setConfirmed(false); }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-surface-edge bg-surface px-3 py-1.5 text-xs font-medium shadow-card transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-              >
-                <span className={`risk-dot ${SAMPLE_TONE[s.label] ?? "risk-neutral"}`} />
-                {s.label}
-              </button>
-            ))}
-          </div>
-
-          <section className="card mt-4 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="eyebrow text-brand-600">Photo import</div>
-            <span className="text-[10px] text-ink-mute">on-device OCR</span>
-          </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void readPhoto(file);
-            }}
-          />
-          <button
-            onClick={() => fileRef.current?.click()}
-            className="btn-outline mt-3 flex w-full items-center justify-center gap-2"
-          >
-            {ocrState === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-            {ocrState === "loading" ? "Reading label…" : "Upload label photo"}
-          </button>
-          {preview ? (
-            <div
-              className="mt-3 h-32 rounded-xl border border-surface-edge bg-cover bg-center"
-              style={{ backgroundImage: `url(${preview})` }}
-            />
-          ) : null}
-          {ocrMessage ? (
-            <p className={`mt-2 text-xs ${ocrState === "error" ? "text-danger-700" : "text-ink-mute"}`}>
-              {ocrMessage}
-            </p>
-          ) : null}
-        </section>
-
-        <label htmlFor="label-text" className="mt-4 block text-sm font-semibold">Ingredient text</label>
-          <textarea
-            id="label-text"
-            value={text}
-            onChange={(e) => { setText(e.target.value); setConfirmed(false); }}
-            rows={5}
-            className="input mt-1 resize-y"
-            placeholder="e.g. Aqua, Glycerin, Niacinamide…"
-          />
-
-          <AmbiguityPanel items={ambig} />
-
-          <label className="mt-4 flex items-start gap-2 rounded-xl border border-surface-edge bg-surface-dim p-3 text-sm">
-            <input type="checkbox" checked={hasPanel} onChange={(e) => setHasPanel(e.target.checked)} className="mt-1" />
-            Ingredient panel is present / readable
-          </label>
-
-          <label className="mt-3 flex items-start gap-2 rounded-xl border border-surface-edge bg-surface-dim p-3 text-sm">
-            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1" />
-            I have read and corrected the text above and confirmed it matches the physical label.
-          </label>
-
-          <div className="mt-5 flex gap-3">
-            <button onClick={() => router.push("/")} className="btn-outline flex-1">Cancel</button>
-            <button onClick={next} disabled={!confirmed} className="btn-primary flex-1">Continue</button>
-          </div>
+          <StepProgress step={1} />
         </div>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          Add the ingredient panel, then review every character. SafeSkin checks declared text only; it does not inspect what is inside a product.
+        </p>
 
-        <aside className="hidden xl:block">
-          <div className="card sticky top-20 p-5">
-            <div className="eyebrow text-brand-600">How it works</div>
-            <h3 className="display mt-2 text-xl font-semibold">Three careful steps.</h3>
-            <ol className="mt-4 space-y-3">
-              {RAIL_STEPS.map((step, i) => (
-                <li key={step} className="flex gap-3 text-sm text-ink-soft">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink-950 text-[11px] font-bold text-white">{i + 1}</span>
-                  <span>{step}</span>
-                </li>
+        <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.7fr)] xl:items-start">
+          <section className="card p-4 md:p-5" aria-labelledby="label-entry-title">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="label-entry-title" className="text-sm font-semibold">Choose a way to enter the label</h2>
+              {draft.sampleLabel ? <span className="tag tag-amber">Synthetic sample · {draft.sampleLabel}</span> : null}
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2" aria-label="Synthetic example labels">
+              {SAMPLES.map((sample, index) => (
+                <motion.button
+                  key={sample.label}
+                  type="button"
+                  onClick={() => chooseSample(sample)}
+                  whileHover={reduceMotion ? undefined : { y: -2 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                  aria-pressed={draft.sampleLabel === sample.label}
+                  className={`sample-chip ${draft.sampleLabel === sample.label ? "sample-chip-selected" : ""}`}
+                  style={{ animationDelay: reduceMotion ? undefined : `${index * 35}ms` }}
+                >
+                  <span className={`risk-dot ${SAMPLE_TONE[sample.label] ?? "risk-neutral"}`} />
+                  {sample.label}
+                </motion.button>
               ))}
-            </ol>
-            <div className="mt-5 border-t border-surface-edge pt-4">
-              <div className="flex items-start gap-2 text-xs text-ink-mute">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-safe-600" />
-                <span>SafeSkin reads only the text you enter. It cannot detect undeclared ingredients or give medical advice.</span>
+            </div>
+            <p className="mt-2 text-xs text-ink-mute">Examples are synthetic and are not real product assessments.</p>
+
+            <div className="mt-5 rounded-xl border border-surface-edge bg-surface-dim p-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-semibold"><Camera className="h-4 w-4 text-brand-700" /> Read a photo on this device</div>
+                  <p className="mt-1 text-xs text-ink-mute">The image stays in your browser. The OCR worker and English model load from jsDelivr; neither receives your image or recognized text.</p>
+                </div>
+                <span className="tag tag-green">Photo stays local</span>
+              </div>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Choose a label photo for on-device text extraction"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void readPhoto(file);
+                }}
+              />
+              <button type="button" onClick={() => fileRef.current?.click()} disabled={ocrState === "loading"} className="btn-outline mt-3">
+                {ocrState === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+                {ocrState === "loading" ? "Reading photo…" : "Choose label photo"}
+              </button>
+              {preview ? (
+                <Image src={preview} alt="Selected label photo preview, kept on this device" width={640} height={480} unoptimized className="mt-3 max-h-48 w-full rounded-lg border border-surface-edge object-contain" />
+              ) : null}
+              {ocrMessage ? <p role="status" className={`mt-2 text-xs ${ocrState === "error" ? "text-danger-700" : "text-ink-soft"}`}>{ocrMessage}</p> : null}
+              {draft.rawOcr ? (
+                <details className="mt-2 text-xs text-ink-mute">
+                  <summary>View raw OCR text (local only)</summary>
+                  <pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap rounded-lg bg-surface px-3 py-2 font-sans">{draft.rawOcr}</pre>
+                  <p className="mt-1">Raw OCR is retained in this tab only. It is never included in the server request.</p>
+                </details>
+              ) : null}
+            </div>
+
+            <label htmlFor="label-text" className="mt-5 block text-sm font-semibold">Ingredient-panel text</label>
+            <textarea
+              id="label-text"
+              value={draft.text}
+              disabled={ocrState === "loading"}
+              onChange={(event) => setText(event.target.value)}
+              maxLength={8000}
+              rows={6}
+              className="input mt-1 resize-y"
+              placeholder="Type or paste the full ingredient list…"
+              aria-describedby="label-help label-count"
+            />
+            <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-ink-mute">
+              <span id="label-help">Keep the panel text separate from product claims or marketing copy.</span>
+              <span id="label-count">{draft.text.length.toLocaleString()} / 8,000</span>
+            </div>
+            <AmbiguityPanel items={ambig} />
+
+            <label className="choice-row mt-4">
+              <input
+                type="checkbox"
+                checked={draft.hasPanel}
+                onChange={(event) => writeCheckDraft({ ...draft, hasPanel: event.target.checked, confirmed: false })}
+              />
+              <span>There is a readable ingredient panel on the product.</span>
+            </label>
+
+            <label className="choice-row mt-2">
+              <input
+                type="checkbox"
+                checked={draft.confirmed}
+                onChange={(event) => writeCheckDraft({ ...draft, confirmed: event.target.checked })}
+                disabled={!draft.sampleLabel && draft.hasPanel && !draft.text.trim()}
+              />
+              <span>
+                {draft.sampleLabel
+                  ? "I understand this is a synthetic example, not an actual product label."
+                  : draft.hasPanel
+                    ? "I reviewed and corrected the text against the physical label."
+                    : "I confirmed that the product has no readable ingredient panel."}
+              </span>
+            </label>
+
+            <label className="choice-row choice-row-privacy mt-2">
+              <input
+                type="checkbox"
+                checked={draft.consent}
+                onChange={(event) => writeCheckDraft({ ...draft, consent: event.target.checked })}
+              />
+              <span>I agree to send the confirmed ingredient text and my panel/prescription answers to SafeSkin for matching.</span>
+            </label>
+            <p className="mt-2 rounded-lg bg-surface-dim px-3 py-2 text-xs leading-relaxed text-ink-mute">
+              The photo and raw OCR stay in this tab; the unfinished draft is kept in this tab’s session storage so you can go back. On first OCR use, the browser fetches the Tesseract worker and English model from jsDelivr, which does not receive your image or OCR text. A PDF is generated only if you request it. SafeSkin does not store the request; saving the result in this browser is a separate choice.
+            </p>
+
+            {!draft.consent ? <p className="mt-2 text-xs text-ink-mute">Agree to the data handling note to continue.</p> : null}
+
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button type="button" onClick={clearDraft} className="btn-outline">
+                <RotateCcw className="h-4 w-4" /> Start over
+              </button>
+              <button
+                type="button"
+                disabled={!canContinue}
+                onClick={continueToContext}
+                className="btn-primary ml-auto"
+              >
+                Continue <Check className="h-4 w-4" />
+              </button>
+            </div>
+          </section>
+
+          <aside className="check-rail">
+            <div className="card p-4 md:p-5">
+              <div className="flex items-center gap-2 text-brand-700">
+                <ShieldCheck className="h-4 w-4" />
+                <span className="eyebrow text-brand-700">A careful review</span>
+              </div>
+              <h2 className="display mt-3 text-xl font-semibold">A label check, not a diagnosis.</h2>
+              <ol className="mt-4 space-y-3 text-sm text-ink-soft">
+                <li className="flex gap-3"><span className="step-number">1</span><span>Enter or photograph the label; OCR runs on this device.</span></li>
+                <li className="flex gap-3"><span className="step-number">2</span><span>Correct and confirm the text, then choose the prescription context.</span></li>
+                <li className="flex gap-3"><span className="step-number">3</span><span>Review rule matches, source status, and limitations.</span></li>
+              </ol>
+              <div className="mt-5 border-t border-surface-edge pt-4 text-xs leading-relaxed text-ink-mute">
+                SafeSkin cannot detect undeclared ingredients, verify composition, measure amounts, diagnose, or replace professional advice.
               </div>
             </div>
-          </div>
-        </aside>
-      </main>
+          </aside>
+        </div>
+      </motion.main>
     </>
   );
 }

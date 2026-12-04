@@ -27,7 +27,11 @@ npm run test:smoke
 - `data/rules_v2.3.json`: byte-for-byte copy of the clinical lead's shared master; developers must not edit its content independently.
 - `lib/matcher.ts`: shared deterministic implementation, verified against the supplied Python reference. It can also be bundled for an offline demo.
 
-The existing frontend still uses its original browser matcher at this checkpoint. API integration and PDF export are subsequent checkpoints, not completed features. No database, photo-upload endpoint, or cloud image storage has been added.
+The three-step label flow now uses the shared server matcher and PDF endpoint. Reports and history are opt-in; the image and OCR text stay in the browser. On first OCR use, Tesseract's worker and English model are fetched from jsDelivr, but the CDN does not receive the image or recognized text. No database, photo-upload endpoint, or cloud image storage has been added.
+
+## Backend checkpoint 2 — PDF report endpoint
+
+`POST /api/report` applies the same validated input contract, reruns the shared matcher on the server, and returns a no-store PDF with the confirmed label text, match findings, approved sources/status, app/rules versions, and limitations. The result screen now offers a PDF download after a server result; sample-only offline previews cannot be exported or saved as a verified result.
 
 `test:smoke` requires a completed production build. It starts a temporary loopback-only server, checks the API and existing page routes, and stops that server automatically.
 

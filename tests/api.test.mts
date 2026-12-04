@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { POST } from "../app/api/check/route.ts";
+import { POST as reportPOST } from "../app/api/report/route.ts";
 import { GET } from "../app/api/health/route.ts";
 import { MAX_REQUEST_BYTES, MAX_TEXT_LENGTH } from "../lib/check-request.ts";
 
@@ -22,6 +23,37 @@ test("check returns the agreed shape, rule IDs, sources and version with no-stor
   assert.equal(result.flags[0].rule_id, "STER-001");
   assert.equal(result.flags[0].source_status, "verified");
   assert.ok(result.flags[0].source);
+});
+
+test("report returns a no-store PDF built from the confirmed input and server-side match", async () => {
+  const response = await reportPOST(request(valid));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("content-type"), "application/pdf");
+  assert.equal(response.headers.get("content-disposition"), 'attachment; filename="safeskin-report.pdf"');
+  assert.equal(response.headers.get("x-safeskin-app-version"), "0.1.0");
+  assert.equal(response.headers.get("x-safeskin-rules-version"), "2.3");
+
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const pdf = bytes.toString("latin1");
+  assert.equal(pdf.slice(0, 8), "%PDF-1.4");
+  assert.match(pdf, /\/Type \/Page\b/);
+  assert.match(pdf, /xref\n/);
+  assert.match(pdf, /startxref\n\d+\n%%EOF/);
+  assert.ok(pdf.includes("Aqua, Clobetasol Propionate"));
+  assert.ok(pdf.includes("Clobetasol propionate"));
+  assert.ok(pdf.includes("PS 3228-2017"));
+  assert.ok(pdf.includes("Educational monitoring only"));
+});
+
+test("report applies the same strict input validation and never echoes rejected data", async () => {
+  const response = await reportPOST(request({ ...valid, photo: "private-image" }));
+  assert.equal(response.status, 422);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = await response.text();
+  assert.equal(body.includes("private-image"), false);
+  assert.equal(body.includes("application/pdf"), false);
 });
 
 test("health exposes service/rules metadata but no patient input", async () => {
@@ -81,4 +113,13 @@ test("empty/missing labels route to unverifiable for every prescribed answer", a
     assert.equal(result.top_category, "AMBER_UNLISTED");
     assert.equal(result.flags[0].rule_id, "UNLIST-001");
   }
+});
+
+test("an unreadable panel is unverifiable even if stale text is present", async () => {
+  const response = await POST(request({ ...valid, confirmed_text: "Clobetasol Propionate", has_panel: false }));
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.flags[0].rule_id, "UNLIST-001");
+  assert.equal(result.flags[0].match_type, "no_panel");
+  assert.equal(result.flags[0].matched_text, "");
 });
