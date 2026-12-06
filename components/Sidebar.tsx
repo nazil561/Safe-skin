@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/nav";
+import { clearCheckDraft } from "@/lib/check-session";
 
 export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-surface-edge bg-[#0b1024]/95 px-4 py-6 backdrop-blur-xl lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-surface-edge bg-surface/95 px-4 py-6 backdrop-blur-xl lg:flex">
       <Link href="/" className="flex items-center gap-3 px-2">
         <span className="logo-mark grid h-10 w-10 place-items-center rounded-xl text-white">
           <ShieldCheck className="h-5 w-5" />
@@ -27,6 +28,7 @@ export function Sidebar() {
             <Link
               key={href}
               href={href}
+              onClick={() => { if (href === "/check") clearCheckDraft(); }}
               aria-current={active ? "page" : undefined}
               className={`nav-item ${active ? "nav-item-active" : ""}`}
             >

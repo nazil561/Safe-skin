@@ -4,15 +4,17 @@ import Link from "next/link";
 import { ArrowRight, CircleCheck, CircleX, FlaskConical, ScanEye } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { EVAL_CASES, SAMPLES } from "@/lib/samples";
-import { simpleCheck, topClass } from "@/lib/rules";
+import { matchIngredients } from "@/lib/matcher";
+import { clearCheckDraft } from "@/lib/check-session";
+import { topClass } from "@/lib/rules";
 
 export default function EvalPage() {
   const results = useMemo(() => EVAL_CASES.map((c) => {
     const sample = SAMPLES[c.i];
-    const res = simpleCheck(sample.text, sample.hasPanel, c.prescribed);
-    const got = topClass(res.top);
+    const res = matchIngredients({ confirmed_text: sample.text, has_panel: sample.hasPanel, prescribed: c.prescribed });
+    const got = topClass(res.top_category);
     const reviewCaught = "expectReview" in c && c.expectReview
-      ? res.flags.some((f) => f.needs_review)
+        ? res.flags.some((f) => f.needs_review)
       : null;
     return { ...c, got, pass: got === c.expected, reviewCaught };
   }), []);
@@ -26,31 +28,26 @@ export default function EvalPage() {
     <>
       <TopBar back />
       <main className="px-5 pt-5 md:px-0">
-        <section className="relative overflow-hidden rounded-[1.5rem] bg-ink-950 p-6 text-white shadow-lift">
-          <div className="ambient-orb -right-10 -top-12 h-48 w-48 bg-brand-500" />
-          <div className="relative flex flex-wrap items-center gap-6">
-            <div
-              className="grid h-28 w-28 shrink-0 place-items-center rounded-full"
-              style={{ background: `conic-gradient(#6ea8ff ${accuracy}%, rgba(255,255,255,0.12) 0)` }}
-            >
-              <div className="grid h-24 w-24 place-items-center rounded-full bg-ink-950 text-center">
-                <div>
-                  <div className="display text-3xl font-semibold">{accuracy}%</div>
-                  <div className="text-[9px] uppercase tracking-widest text-white/50">tier match</div>
-                </div>
-              </div>
+        <section className="card p-6 md:p-7">
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full border-[10px] border-brand-100 bg-brand-50 text-center text-brand-700">
+              <div><div className="display text-2xl font-semibold">{accuracy}%</div><div className="text-[9px] uppercase tracking-widest">sample tiers</div></div>
             </div>
             <div className="min-w-0">
-              <div className="eyebrow text-brand-300">Rule benchmark</div>
+              <div className="eyebrow text-brand-700">Rule benchmark · v2.3</div>
               <h1 className="display mt-2 text-3xl font-semibold leading-tight md:text-4xl">
                 How the rules behave.
               </h1>
-              <p className="mt-2 max-w-lg text-sm text-white/70">
-                Seven fixed cases run through the same rule engine as the checker. This measures consistency on the sample set, not clinical accuracy.
+              <p className="mt-2 max-w-lg text-sm text-ink-soft">
+                Seven synthetic cases run through the same rule matcher as the checker. This measures consistency on the sample set, not clinical accuracy.
               </p>
             </div>
           </div>
         </section>
+
+        <p className="mt-4 rounded-xl border border-warn-100 bg-warn-50 p-4 text-sm text-warn-700">
+          Known coverage gap: the triple-combination example expects a steroid flag, but fluocinolone is absent from the approved v2.3 rules. Its hydroquinone and tretinoin matches return amber. This case remains a failure pending clinical-lead review; the rule set has not been expanded.
+        </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
@@ -112,12 +109,12 @@ export default function EvalPage() {
           </p>
         </div>
 
-        <Link href="/check" className="btn-primary mt-5 flex items-center justify-center gap-2">
+        <Link href="/check" onClick={clearCheckDraft} className="btn-primary mt-5 flex items-center justify-center gap-2">
           Try a real check <ArrowRight className="h-3.5 w-3.5" />
         </Link>
         <footer className="footer-note mt-6 pb-6 text-center">
           <FlaskConical className="mx-auto mb-2 h-4 w-4" />
-          Educational information only · not medical advice · v2.5
+          Educational information only · not medical advice · rules v2.3
         </footer>
       </main>
     </>

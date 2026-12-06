@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
+import { clearCheckDraft } from "@/lib/check-session";
 import {
   getProfileSnapshot,
   getServerProfile,
@@ -104,7 +105,7 @@ export default function SkinPage() {
                 <dd className="mt-0.5 text-ink-mute">{flags.length ? flags.join(", ") : "Not selected"}</dd>
               </div>
             </dl>
-            <Link href="/check" className="btn-primary mt-5 flex items-center justify-center gap-2">
+            <Link href="/check" onClick={clearCheckDraft} className="btn-primary mt-5 flex items-center justify-center gap-2">
               Check a label <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <p className="mt-3 text-[11px] leading-snug text-ink-mute">

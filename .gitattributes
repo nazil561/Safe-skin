@@ -1,0 +1,3 @@
+# Keep the clinical lead's original bytes on every platform.
+data/rules_v2.3.json -text
+tests/reference/test_safeskin.py -text

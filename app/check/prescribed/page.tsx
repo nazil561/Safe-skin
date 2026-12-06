@@ -1,74 +1,90 @@
-﻿"use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
+"use client";
+
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { CircleHelp, Pill, ShoppingBag } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { StepProgress } from "@/components/StepProgress";
-import type { Prescribed } from "@/lib/rules";
-import { getDraftSnapshot, getServerDraft, saveDraft, subscribeStore } from "@/lib/client-store";
+import { getCheckDraftSnapshot, getServerCheckDraftSnapshot, subscribeCheckDraft, writeCheckDraft, type CheckDraft } from "@/lib/check-session";
+import type { PrescriptionAnswer } from "@/lib/check-contract";
 
-const OPTIONS = [
-  { value: "yes" as Prescribed, label: "Yes", detail: "Prescribed or dispensed for me", Icon: Pill },
-  { value: "no" as Prescribed, label: "No", detail: "Bought it myself", Icon: ShoppingBag },
-  { value: "not_sure" as Prescribed, label: "Not sure", detail: "I cannot confirm", Icon: CircleHelp },
+const OPTIONS: { value: PrescriptionAnswer; label: string; detail: string; Icon: typeof Pill }[] = [
+  { value: "yes", label: "Yes", detail: "Prescribed or dispensed for me", Icon: Pill },
+  { value: "no", label: "No", detail: "Not prescribed for me", Icon: ShoppingBag },
+  { value: "not_sure", label: "Not sure", detail: "I cannot confirm", Icon: CircleHelp },
 ];
 
 export default function PrescribedStep() {
   const router = useRouter();
-  const draft = useSyncExternalStore(subscribeStore, getDraftSnapshot, getServerDraft);
-  const [choice, setChoice] = useState<Prescribed | null>(null);
+  const reduceMotion = useReducedMotion();
+  const draftSnapshot = useSyncExternalStore(subscribeCheckDraft, getCheckDraftSnapshot, getServerCheckDraftSnapshot);
+  const draft = useMemo(() => JSON.parse(draftSnapshot) as CheckDraft, [draftSnapshot]);
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   useEffect(() => {
-    if (!draft.confirmed) router.replace("/check");
-  }, [draft.confirmed, router]);
+    if (hydrated && (!draft.confirmed || !draft.consent)) {
+      router.replace("/check");
+    }
+  }, [draft.confirmed, draft.consent, hydrated, router]);
 
-  const ready = draft.confirmed;
-  const selected = choice ?? draft.prescribed ?? "no";
+  if (!hydrated || !draft.confirmed || !draft.consent) {
+    return <><TopBar back backHref="/check" /><main className="px-5 pt-5 md:px-0"><div className="card p-5 text-sm text-ink-mute">Restoring your review…</div></main></>;
+  }
 
-  function pick(value: Prescribed) {
-    setChoice(value);
-    saveDraft({ prescribed: value });
+  function choose(value: PrescriptionAnswer) {
+    writeCheckDraft({ ...draft, prescribed: value });
   }
 
   function submit() {
-    saveDraft({ prescribed: selected });
+    if (!draft.prescribed) return;
+    writeCheckDraft(draft);
     router.push("/check/result");
   }
 
-  if (!ready) return <><TopBar back /><main className="p-5 text-sm text-ink-mute">Loading…</main></>;
-
   return (
     <>
-      <TopBar back />
-      <main className="px-5 pt-5 pb-8 md:px-0">
+      <TopBar back backHref="/check" />
+      <motion.main
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.24 }}
+        className="px-5 pb-10 pt-5 md:px-0"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="eyebrow text-brand-600">Step 2 of 3</div>
-            <h2 className="display mt-1 text-xl font-semibold md:text-2xl">Was this prescribed?</h2>
+            <div className="eyebrow text-brand-600">Step 2 of 3 · context</div>
+            <h1 className="display mt-1 text-2xl font-semibold md:text-3xl">Was it prescribed for you?</h1>
           </div>
           <StepProgress step={2} />
         </div>
-        <p className="mt-1 text-sm text-ink-soft">This changes the guidance: prescribed products need clinician review before any change.</p>
-        <div className="mt-4 space-y-2 md:grid md:grid-cols-3 md:gap-4 md:space-y-0">
-          {OPTIONS.map(({ value, label, detail, Icon }) => (
-            <label key={value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${selected === value ? "border-brand-500 bg-brand-50 shadow-card" : "border-surface-edge bg-surface"}`}>
-              <input type="radio" name="presc" value={value} checked={selected === value} onChange={() => pick(value)} />
-              <span className={`tile-icon h-9 w-9 ${selected === value ? "" : "bg-surface-dim text-ink-soft"}`}><Icon className="h-4 w-4" /></span>
-              <span className="flex-1">
-                <span className="block font-semibold">{label}</span>
-                <span className="block text-xs text-ink-mute">{detail}</span>
-              </span>
-            </label>
-          ))}
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          The shared rules may use different wording for a product prescribed to you. Choose one answer to continue; we do not assume “No.”
+        </p>
+
+        <fieldset className="mt-5 grid gap-3 md:grid-cols-3">
+          <legend className="sr-only">Prescription status</legend>
+          {OPTIONS.map(({ value, label, detail, Icon }) => {
+            const selected = draft.prescribed === value;
+            return (
+              <label key={value} className={`prescription-option ${selected ? "prescription-option-selected" : ""}`}>
+                <input type="radio" name="prescribed" value={value} checked={selected} onChange={() => choose(value)} />
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon className="h-5 w-5" /></span>
+                <span className="min-w-0"><span className="block text-sm font-semibold">{label}</span><span className="mt-0.5 block text-xs text-ink-mute">{detail}</span></span>
+              </label>
+            );
+          })}
+        </fieldset>
+
+        <div className="mt-4 rounded-xl border border-surface-edge bg-surface-dim p-4 text-sm leading-relaxed text-ink-soft">
+          <strong className="text-ink">Important:</strong> do not start, stop, or change prescribed treatment based on this tool. Contact your prescriber or pharmacist with questions.
         </div>
-        <div className="card mt-5 p-4 text-xs leading-relaxed text-ink-soft">
-          <strong className="font-semibold">Why we ask:</strong> the same ingredient can need very different next steps depending on whether a clinician is already supervising its use.
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" onClick={() => router.push("/check")} className="btn-outline">Back to label</button>
+          <button type="button" onClick={submit} disabled={!draft.prescribed} className="btn-primary ml-auto">Review matches</button>
         </div>
-        <div className="mt-5 flex flex-col gap-3 pb-2 sm:flex-row">
-          <button type="button" onClick={() => { saveDraft({ prescribed: selected }); router.push("/check"); }} className="btn-outline flex-1">Back</button>
-          <button type="button" onClick={submit} className="btn-primary flex-1">Check ingredients</button>
-        </div>
-      </main>
+      </motion.main>
     </>
   );
 }

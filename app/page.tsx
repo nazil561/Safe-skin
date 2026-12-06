@@ -1,254 +1,180 @@
 "use client";
 
-import { useState } from "react";
-import type { CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, ClipboardCheck, FlaskConical, ScanLine, ShieldCheck, Sparkles, Tag } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, BookOpenCheck, FileCheck2, History, ImageOff, ScanLine, ShieldCheck } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
-import { simpleCheck, TIER_LABELS, TIER_REASONS, topClass } from "@/lib/rules";
+import { TierChip } from "@/components/TierChip";
+import { matchIngredients } from "@/lib/matcher";
+import { clearCheckDraft } from "@/lib/check-session";
+import { SAMPLES } from "@/lib/samples";
+import { TIER_LABELS } from "@/lib/rules";
 
-const DEMO_ITEMS = ["Mercury", "Clobetasol", "Hydroquinone", "Tretinoin", "Niacinamide", "Glycerin"];
+const DEMO_ITEMS = ["Mercury", "Clobetasol Propionate", "Hydroquinone", "Tretinoin", "Glycerin", "Niacinamide"];
 
-const TIPS = [
-  { text: "Never use unlabelled fairness creams on the face", tone: "risk-red" },
-  { text: "Steroids, mercury and hydroquinone are high-risk in cosmetics", tone: "risk-amber" },
-  { text: "Always read the full ingredient list yourself", tone: "risk-green" },
-  { text: "Spreading redness, swelling or fever → seek urgent care", tone: "urgent" },
+const FLOW = [
+  { step: "01", title: "Capture", body: "Type the ingredient panel or use on-device OCR from a photo.", Icon: ScanLine },
+  { step: "02", title: "Confirm", body: "Correct the text and choose the prescription context. Only confirmed text is sent.", Icon: FileCheck2 },
+  { step: "03", title: "Review", body: "See rule matches, source status, limitations, and an optional PDF report.", Icon: BookOpenCheck },
 ];
 
-const SPECTRUM = [
-  { key: "RED", label: "RED", cls: "spectrum-seg spectrum-red" },
-  { key: "AMBER", label: "AMBER", cls: "spectrum-seg spectrum-amber" },
-  { key: "GREEN", label: "GREEN", cls: "spectrum-seg spectrum-green" },
-];
-
-const METRICS = [
-  { value: "7", label: "label rules", tone: "var(--color-violet-500, #8b5cf6)" },
-  { value: "3", label: "risk tiers", tone: "rgba(251,113,133,0.5)" },
-  { value: "100%", label: "on-device", tone: "rgba(20,184,166,0.5)" },
-  { value: "0", label: "data uploaded", tone: "rgba(245,158,11,0.5)" },
-];
-
-const WORKFLOW = [
-  { n: "01", title: "Capture", body: "Type the INCI panel or import a photo for on-device text extraction.", Icon: ScanLine },
-  { n: "02", title: "Confirm", body: "Correct the detected text and tell us whether a prescription is involved.", Icon: ClipboardCheck },
-  { n: "03", title: "Decide", body: "Get a clear red / amber / green read with flags and next questions.", Icon: ShieldCheck },
+const TOOLS = [
+  { href: "/skin", title: "Skin profile", body: "Optional notes, saved only in this browser.", Icon: ShieldCheck },
+  { href: "/eval", title: "Rule benchmark", body: "Inspect the fixed synthetic sample set.", Icon: BookOpenCheck },
+  { href: "/history", title: "Saved reviews", body: "Revisit only reviews you chose to save.", Icon: History },
 ];
 
 export default function Home() {
   const [picked, setPicked] = useState<string[]>(["Glycerin", "Niacinamide"]);
-  const result = simpleCheck(picked.join(", "), true, "no");
-  const tier = result.top;
-  const band = topClass(tier);
+  const reduceMotion = useReducedMotion();
+  const result = useMemo(() => matchIngredients({
+    confirmed_text: picked.join(", "),
+    has_panel: true,
+    prescribed: "no",
+  }), [picked]);
 
   function toggle(name: string) {
-    setPicked((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
+    setPicked((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
   }
 
   return (
     <>
       <div className="lg:hidden"><TopBar /></div>
-      <main className="px-4 pb-10 pt-5 md:px-0 lg:pt-8">
-        <section className="grid gap-5 xl:grid-cols-[1.12fr_0.88fr] xl:items-stretch">
+      <main className="home-page px-4 pb-10 pt-5 md:px-0 lg:pt-8">
+        <section className="home-hero grid gap-5 xl:grid-cols-[1.05fr_0.95fr] xl:items-stretch">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="hero-dark relative flex min-h-[430px] flex-col overflow-hidden rounded-[1.5rem] p-6 text-white shadow-lift md:p-8"
+            transition={{ duration: reduceMotion ? 0 : 0.28 }}
+            className="home-intro"
           >
-            <div className="hero-noise pointer-events-none absolute inset-0" />
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border border-white/10" />
-            <div className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-teal-400/20 blur-3xl" />
-
-            <div className="relative flex flex-wrap items-center gap-2">
-              <span className="eyebrow text-white/80">Ingredient intelligence</span>
-              <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">Live console</span>
-            </div>
-
-            <div className="relative mt-10 md:mt-14">
-              <h1 className="display max-w-xl text-[2.4rem] font-semibold leading-[1.04] md:text-5xl">
-                Read the label.<br />Know the <span className="gradient-text">risk.</span>
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 md:text-base">
-                A plain-language review system for cosmetic ingredient lists — built for quick, careful decisions before a product touches your skin.
-              </p>
-            </div>
-
-            <div className="relative mt-8 flex flex-wrap gap-3">
-              <Link href="/check" className="btn-primary gap-2 px-5 py-3">
-                Run a label check <ArrowRight className="h-4 w-4" />
+            <div className="eyebrow text-brand-700">Cosmetic label review · Pakistan rules</div>
+            <h1 className="display mt-4 max-w-2xl text-4xl font-semibold leading-[1.05] md:text-6xl">
+              Read the label.<br /><em className="home-emphasis">Review the match.</em>
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-soft">
+              SafeSkin compares confirmed ingredient-panel text with a curated rule set. It is educational label matching—not a diagnosis or product test.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/check" onClick={clearCheckDraft} className="btn-primary">
+                Check a label <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/skin" className="btn-outline gap-2 border-white/30 px-5 py-3 text-white hover:bg-white/10">
-                Build a skin profile
-              </Link>
+              <a href="#how-it-works" className="btn-outline">How it works</a>
             </div>
-
-            <div className="relative mt-auto flex flex-wrap gap-2 pt-8 text-[11px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-1 font-semibold text-white">
-                <ShieldCheck className="h-3.5 w-3.5" /> Guided review
-              </span>
-              <span className="rounded-full bg-teal-500/90 px-3 py-1 font-semibold text-white">On-device OCR</span>
-              <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-white/90">Local history</span>
+            <div className="mt-6 flex flex-wrap gap-2 text-xs">
+              <span className="tag tag-green"><ImageOff className="h-3.5 w-3.5" /> Photos stay on device</span>
+              <span className="tag">Confirmed text only</span>
+              <span className="tag">Local history is opt-in</span>
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
+          <motion.section
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            className="glass-panel relative flex flex-col p-5 md:p-6"
+            transition={{ duration: reduceMotion ? 0 : 0.28, delay: reduceMotion ? 0 : 0.06 }}
+            className="sample-preview card p-4 md:p-5"
+            aria-labelledby="sample-preview-title"
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="eyebrow">Live preview</div>
-                <div className="mt-1 text-sm font-semibold">Sample INCI panel</div>
-              </div>
-              <span className="rounded-full border border-surface-edge bg-surface-dim px-2.5 py-1 text-[10px] text-ink-mute">batch 0417</span>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><div className="eyebrow text-brand-700">Interactive sample</div><h2 id="sample-preview-title" className="display mt-1 text-xl font-semibold">Explore the rule set.</h2></div>
+              <span className="tag tag-amber">Synthetic · not a product check</span>
             </div>
+            <p className="mt-2 text-xs text-ink-mute">Tap ingredient names to preview how rule version {result.rules_version} responds locally.</p>
 
-            <div className="scan-card relative mt-4">
-              <div className="scan-head">
-                <span>Detected ingredients</span>
-                <span>8 tokens</span>
-              </div>
-              <div className="scan-row">
-                <span className="scan-token">Aqua</span>
-                <span className="scan-token">Glycerin</span>
-                <span className="scan-token token-danger">Mercury</span>
-              </div>
-              <div className="scan-row">
-                <span className="scan-token token-amber">Hydroquinone</span>
-                <span className="scan-token">Parfum</span>
-                <span className="scan-token">Cetyl Alcohol</span>
-              </div>
-              <div className="scan-row">
-                <span className="scan-token token-safe">Niacinamide</span>
-                <span className="scan-token">Sodium Hyaluronate</span>
-              </div>
-              <div className="scan-beam absolute bottom-10 left-0 h-px w-full" />
-              <div className="scan-head border-b-0 border-t border-white/10">
-                <span>2 matches flagged</span>
-                <span>review advised</span>
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-center gap-4">
-              <div className="risk-gauge grid h-20 w-20 shrink-0 place-items-center rounded-full">
-                <div className="grid h-[4.25rem] w-[4.25rem] place-items-center rounded-full bg-[#0b1024] text-center">
-                  <div>
-                    <div className="display text-xl font-semibold leading-none">{picked.length}</div>
-                    <div className="text-[8px] uppercase tracking-widest text-ink-mute">tokens</div>
-                  </div>
-                </div>
-              </div>
-              <div className="min-w-0">
-                <div className="eyebrow mb-1">Current read</div>
-                <div className="display truncate text-lg font-semibold">{TIER_LABELS[tier]}</div>
-                <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-mute">{TIER_REASONS[tier]}</div>
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <div className="flex items-center justify-between">
-                <span className="eyebrow">Tap to test the engine</span>
-                <span className="text-[10px] text-ink-mute">{picked.length} selected</span>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {DEMO_ITEMS.map((item) => (
-                  <button
+            <div className="mt-4 flex flex-wrap gap-2">
+              {DEMO_ITEMS.map((item) => {
+                const selected = picked.includes(item);
+                return (
+                  <motion.button
                     key={item}
+                    type="button"
                     onClick={() => toggle(item)}
-                    className={`demo-chip ${picked.includes(item) ? "demo-chip-on" : ""}`}
+                    whileHover={reduceMotion ? undefined : { y: -2 }}
+                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                    aria-pressed={selected}
+                    className={`sample-chip ${selected ? "sample-chip-selected" : ""}`}
                   >
                     {item}
-                  </button>
-                ))}
-              </div>
-              <div className="spectrum mt-4">
-                {SPECTRUM.map((s) => (
-                  <span key={s.key} className={s.cls} style={{ opacity: band === s.key ? 1 : 0.3 }}>{s.label}</span>
-                ))}
-              </div>
+                  </motion.button>
+                );
+              })}
             </div>
-          </motion.div>
+
+            <div className="mt-5 rounded-xl border border-surface-edge bg-surface-dim p-4" aria-live="polite">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-ink-mute">LOCAL RULE PREVIEW</span>
+                <TierChip tier={result.top_category} />
+              </div>
+              <div className="mt-3 text-sm font-semibold">{TIER_LABELS[result.top_category]}</div>
+              <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+                {result.flags.length} configured {result.flags.length === 1 ? "finding" : "findings"}. A no-match preview is not a safety guarantee.
+              </p>
+              {result.flags.length ? (
+                <ul className="mt-3 space-y-2 border-t border-surface-edge pt-3 text-xs">
+                  {result.flags.slice(0, 2).map((flag) => <li key={flag.rule_id} className="flex items-start justify-between gap-3"><span>{flag.name}</span><span className="shrink-0 text-ink-mute">{flag.match_type}</span></li>)}
+                </ul>
+              ) : null}
+            </div>
+          </motion.section>
         </section>
 
-        <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {METRICS.map((m) => (
-            <div key={m.label} className="metric-card" style={{ "--metric-glow": m.tone } as CSSProperties}>
-              <div className="display relative text-2xl font-semibold">{m.value}</div>
-              <div className="relative mt-1 text-[10px] uppercase tracking-widest text-ink-mute">{m.label}</div>
-            </div>
+        <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="What the app does">
+          {[
+            { value: "2.3", label: "curated rule set" },
+            { value: String(SAMPLES.length), label: "synthetic examples" },
+            { value: "Local", label: "photo OCR" },
+            { value: "None", label: "photo uploads" },
+          ].map((item, index) => (
+            <motion.div
+              key={item.label}
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : index * 0.04 }}
+              className="metric-card"
+            >
+              <div className="display text-2xl font-semibold">{item.value}</div>
+              <div className="mt-1 text-xs text-ink-mute">{item.label}</div>
+            </motion.div>
           ))}
         </section>
 
-        <div className="section-label eyebrow mt-9">How a review runs</div>
-        <section className="mt-3 grid gap-3 md:grid-cols-3">
-          {WORKFLOW.map(({ n, title, body, Icon }) => (
-            <div key={n} className="glass-panel p-4">
-              <div className="flex items-center justify-between">
-                <span className="eyebrow text-[10px]">{n}</span>
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon className="h-4 w-4" /></span>
-              </div>
-              <div className="display mt-4 text-lg font-semibold">{title}</div>
-              <p className="mt-1 text-xs leading-relaxed text-ink-mute">{body}</p>
-            </div>
-          ))}
-        </section>
-
-        <div className="section-label eyebrow mt-9">Tools</div>
-        <section className="mt-3 grid gap-3 md:grid-cols-3">
-          <Link href="/check" className="tool-feature group md:col-span-2">
-            <div className="relative flex items-start justify-between">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10"><Tag className="h-5 w-5" /></span>
-              <span className="flex items-center gap-2">
-                <span className="rounded-full bg-white/20 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-white">Primary</span>
-                <ArrowUpRight className="h-4 w-4 text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white" />
-              </span>
-            </div>
-            <div className="relative mt-6">
-              <div className="eyebrow text-white/70">Label review</div>
-              <div className="display mt-1 text-xl font-semibold">Check a product</div>
-              <p className="mt-1 max-w-sm text-xs leading-snug text-white/70">Scan, confirm, and review ingredient flags with clear next actions.</p>
-              <span className="mt-3 inline-flex rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-ink-950">Start a check →</span>
-            </div>
-          </Link>
-
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
-            <Link href="/skin" className="tile-skin tile group">
-              <ArrowUpRight className="tile-arrow h-4 w-4" />
-              <div className="tile-icon"><Sparkles className="h-5 w-5" /></div>
-              <div className="relative mt-1 text-sm font-semibold">Skin profile</div>
-              <div className="relative text-xs leading-snug text-ink-mute">Sensitivity and goal matching</div>
-            </Link>
-            <Link href="/eval" className="tile-eval tile group">
-              <ArrowUpRight className="tile-arrow h-4 w-4" />
-              <div className="tile-icon"><FlaskConical className="h-5 w-5" /></div>
-              <div className="relative mt-1 text-sm font-semibold">Benchmark</div>
-              <div className="relative text-xs leading-snug text-ink-mute">Rule accuracy on sample cases</div>
-            </Link>
+        <section id="how-it-works" className="mt-9 scroll-mt-24">
+          <div className="eyebrow text-brand-700">A transparent three-step flow</div>
+          <h2 className="display mt-2 text-2xl font-semibold md:text-3xl">Careful in. Clearer out.</h2>
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            {FLOW.map(({ step, title, body, Icon }, index) => (
+              <motion.article
+                key={step}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : index * 0.05 }}
+                className="flow-card"
+              >
+                <div className="flex items-center justify-between"><span className="flow-number">{step}</span><span className="flow-icon"><Icon className="h-4 w-4" /></span></div>
+                <h3 className="display mt-4 text-lg font-semibold">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{body}</p>
+              </motion.article>
+            ))}
           </div>
         </section>
 
-        <div className="section-label eyebrow mt-9">Quick safety notes</div>
-        <section className="card soft-teal color-rail-teal mt-3 p-4">
-          <ul className="grid gap-2.5 text-sm text-ink-soft md:grid-cols-2">
-            {TIPS.map((tip) => (
-              <li key={tip.text} className="flex gap-2">
-                {tip.tone === "urgent" ? (
-                  <span className="urgent w-full">{tip.text}</span>
-                ) : (
-                  <><span className={`risk-dot ${tip.tone} mt-2`} /><span>{tip.text}</span></>
-                )}
-              </li>
+        <section className="mt-9">
+          <div className="eyebrow text-brand-700">More tools</div>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            {TOOLS.map(({ href, title, body, Icon }) => (
+              <Link key={href} href={href} className="tool-card">
+                <span className="flow-icon"><Icon className="h-4 w-4" /></span>
+                <span><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs text-ink-mute">{body}</span></span>
+                <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-ink-mute" />
+              </Link>
             ))}
-          </ul>
+          </div>
         </section>
 
         <footer className="footer-note mt-8 pb-6 text-center">
-          SafeSkin reads only the text you enter. It cannot detect undeclared ingredients or replace professional advice.
-          <br />v2.5 · built for careful review
+          Only confirmed ingredient text and your panel/prescription answers are sent for matching. Photos are not sent. The server does not save requests; saved reviews and skin-profile notes stay in this browser.
+          <br />SafeSkin is educational label-text matching, not medical advice or a composition test.
         </footer>
       </main>
     </>

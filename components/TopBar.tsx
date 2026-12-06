@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronLeft, History, Menu, ShieldCheck, X } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/nav";
+import { clearCheckDraft } from "@/lib/check-session";
 
-export function TopBar({ back }: { back?: boolean }) {
+export function TopBar({ back, backHref = "/" }: { back?: boolean; backHref?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -30,7 +31,7 @@ export function TopBar({ back }: { back?: boolean }) {
           <Menu className="h-5 w-5" />
         </button>
         {back ? (
-          <Link href="/" aria-label="Back" className="btn-ghost px-2! py-1.5!">
+          <Link href={backHref} aria-label="Back" className="btn-ghost px-2! py-1.5!">
             <ChevronLeft className="h-5 w-5" />
           </Link>
         ) : null}
@@ -55,7 +56,7 @@ export function TopBar({ back }: { back?: boolean }) {
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setOpen(false)}
           />
-          <nav className="absolute inset-y-0 left-0 flex w-[17rem] max-w-[85vw] flex-col border-r border-surface-edge bg-[#0b1024] p-5 shadow-2xl" aria-label="Mobile">
+          <nav className="absolute inset-y-0 left-0 flex w-[17rem] max-w-[85vw] flex-col border-r border-surface-edge bg-surface p-5 shadow-2xl" aria-label="Mobile">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="logo-mark grid h-9 w-9 place-items-center rounded-xl text-white">
@@ -76,7 +77,7 @@ export function TopBar({ back }: { back?: boolean }) {
                   <Link
                     key={href}
                     href={href}
-                    onClick={() => setOpen(false)}
+                    onClick={() => { setOpen(false); if (href === "/check") clearCheckDraft(); }}
                     aria-current={active ? "page" : undefined}
                     className={`nav-item ${active ? "nav-item-active" : ""}`}
                   >
