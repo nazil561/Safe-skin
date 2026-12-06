@@ -109,3 +109,44 @@ test("legacy frontend draft migrates without carrying confirmation or consent", 
   await expect(freshTab.getByRole("textbox", { name: "Ingredient-panel text" })).toHaveValue("");
   await freshTab.close();
 });
+
+test("mercury sample produces a red finding for each prescription answer", async ({ page }) => {
+  await enterSample(page, "Mercury cream");
+  for (const answer of ["no", "yes", "not_sure"]) {
+    await page.locator(`input[type=radio][value="${answer}"]`).check();
+    const checked = page.waitForResponse((response) => response.url().endsWith("/api/check"));
+    await page.getByRole("button", { name: "Review matches", exact: true }).click();
+    const response = await checked;
+    expect(response.request().postDataJSON()).toEqual({ confirmed_text: "Aqua, Mercury, Glycerin", has_panel: true, prescribed: answer });
+    const result = await response.json();
+    expect(result.top_category).toBe("RED_BANNED_TOXIC");
+    expect(result.flags[0].rule_id).toBe("HG-001");
+    await expect(page.getByRole("article", { name: "Finding: Mercury", exact: true })).toBeVisible();
+    await expect(page.getByText("Banned / toxic", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Back to context", exact: true }).click();
+  }
+});
+
+test("editing a no-flags label to mercury replaces the result and checked text", async ({ page }) => {
+  await page.goto("/check");
+  await page.getByRole("textbox", { name: "Ingredient-panel text" }).fill("Aqua, Glycerin");
+  await page.getByRole("checkbox", { name: "I reviewed and corrected" }).check();
+  await page.getByRole("checkbox", { name: "I agree to send" }).check();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("radio", { name: "No Not prescribed for me", exact: true }).check();
+  await page.getByRole("button", { name: "Review matches", exact: true }).click();
+  await expect(page.getByRole("article", { name: "Finding: No restricted matches", exact: true })).toBeVisible();
+  await expect(page.getByTestId("checked-label-text")).toHaveText("Aqua, Glycerin");
+  await page.getByRole("button", { name: "Review or correct label text", exact: true }).click();
+  await page.getByRole("textbox", { name: "Ingredient-panel text" }).fill("Aqua, Mercury, Glycerin");
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled();
+  await page.getByRole("checkbox", { name: "I reviewed and corrected" }).check();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const checked = page.waitForResponse((response) => response.url().endsWith("/api/check"));
+  await page.getByRole("button", { name: "Review matches", exact: true }).click();
+  const response = await checked;
+  expect(response.request().postDataJSON().confirmed_text).toBe("Aqua, Mercury, Glycerin");
+  await expect(page.getByTestId("checked-label-text")).toHaveText("Aqua, Mercury, Glycerin");
+  await expect(page.getByRole("article", { name: "Finding: Mercury", exact: true })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Finding: No restricted matches", exact: true })).toHaveCount(0);
+});

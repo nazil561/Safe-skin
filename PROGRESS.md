@@ -2,6 +2,13 @@
 
 Updated 6 December 2026. Phase: deployed; submission draft reviewed and awaiting owner confirmation.
 
+## Follow-up — 7 December 2026
+
+- The owner confirmed team eligibility/rules agreement and authorised final submission. Devpost displayed Project submitted and the project under Submitted to the event. The earlier pending-submission entries below are historical.
+- Investigated Noor's no-flags report. Her screenshots omit confirmed input, so the exact cause remains unresolved. Live mercury API and browser checks return the configured red finding.
+- Added checked-input text/context and a correction action to results. Four desktop/mobile mercury regression journeys, existing unit/API tests, lint and build pass. See docs/mercury-report-2026-12-07.md.
+- Added repeatable synthetic mercury test instructions to Devpost. No clinical master, historical benchmark expectation or submitted video was changed.
+
 ## Verified
 
 - Shared v2.3 matcher, validated check endpoint and server PDF export.

@@ -54,3 +54,7 @@ Separating OCR, human confirmation and matching makes errors easier to inspect. 
 Live app: https://safeskin-five.vercel.app
 
 Public repository and run instructions: https://github.com/nazil561/Safe-skin
+
+## Reproduce the mercury red-flag check
+
+No real mercury-containing product is needed to test the red flag. Open the live app, choose Check a label, select the built-in Mercury cream synthetic sample (Aqua, Mercury, Glycerin), confirm the example and text-sharing consent, choose No for prescription context, then select Review matches. The live browser check returns the red Mercury finding, rule HG-001. The API also flags the configured mercury compounds and standalone Hg. A no-flags result means no configured rule matched the text submitted; it does not show whether a product contains an undeclared substance. Check OCR against the ingredient panel and correct missing or misread names before confirming.

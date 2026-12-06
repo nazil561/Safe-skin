@@ -224,11 +224,23 @@ export default function ResultStep() {
               </div>
               <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-soft">
                 {result.top_category === "GREEN_NO_FLAGS"
-                  ? "No configured rule matched this declared text. This is not a safety guarantee and does not verify product composition."
+                  ? "No configured rule matched this declared text. Compare the checked text below with the ingredient panel: missing or misread names cannot be checked. This is not a safety guarantee and does not verify product composition."
                   : result.top_category === "AMBER_UNLISTED"
                     ? "The panel is missing or unreadable, so these rules cannot check the declared ingredients."
                     : "One or more configured rules matched the confirmed label text. Review the finding, source status, and limitations below."}
               </p>
+            </section>
+
+            <section className="card mt-4 p-4" aria-labelledby="checked-input-title">
+              <h2 id="checked-input-title" className="text-sm font-semibold">Text used for this result</h2>
+              <p className="mt-1 text-xs text-ink-mute">This is the confirmed ingredient-panel text used for matching, not the photo or raw OCR.</p>
+              <p data-testid="checked-label-text" className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-surface-edge bg-surface-dim p-3 text-sm text-ink-soft">
+                {readyDraft?.hasPanel ? readyDraft.text : "No readable ingredient panel was confirmed; no ingredient text was sent."}
+              </p>
+              <p className="mt-2 text-xs text-ink-mute">
+                Panel: {readyDraft?.hasPanel ? "readable" : "not readable"}. Prescription answer: {readyDraft?.prescribed === "yes" ? "Yes" : readyDraft?.prescribed === "no" ? "No" : "Not sure"}.
+              </p>
+              <button type="button" onClick={() => router.push("/check")} className="btn-outline mt-3">Review or correct label text</button>
             </section>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
