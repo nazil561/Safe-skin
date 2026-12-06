@@ -2,6 +2,8 @@
 
 Educational label-text review prototype. It does not diagnose, verify product composition, or replace professional advice.
 
+Release notes: [deployment and checks](docs/deployment.md), [merge decisions](docs/merge-review.md), and [short member handoffs](docs/team-handoff.md). The benchmark currently matches 6/7 expected synthetic tiers; the known triple-combination coverage gap is disclosed in the app and needs clinical-lead review.
+
 ## Local development
 
 Use Node.js 22.18+ (checkpoint tested on Node 24) and npm:
@@ -18,6 +20,7 @@ npm test
 npm run lint
 npm run build
 npm run test:smoke
+npm run test:e2e
 ```
 
 ## Backend checkpoint 1

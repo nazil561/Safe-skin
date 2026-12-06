@@ -1,0 +1,11 @@
+.git
+.env*
+.hackathon
+node_modules
+.next
+test-results
+playwright-report
+tests
+docs
+design
+*.log

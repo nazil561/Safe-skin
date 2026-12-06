@@ -51,8 +51,8 @@ export default function PrescribedStep() {
         transition={{ duration: reduceMotion ? 0 : 0.24 }}
         className="px-5 pb-10 pt-5 md:px-0"
       >
-        <div className="flex items-center justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div className="eyebrow text-brand-600">Step 2 of 3 · context</div>
             <h1 className="display mt-1 text-2xl font-semibold md:text-3xl">Was it prescribed for you?</h1>
           </div>

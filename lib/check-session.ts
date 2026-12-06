@@ -32,7 +32,8 @@ export function readCheckDraft(): CheckDraft {
   try {
     const saved = window.sessionStorage.getItem(DRAFT_KEY);
     if (saved) {
-      const value = JSON.parse(saved) as Partial<CheckDraft>;
+      const value = JSON.parse(saved) as Partial<CheckDraft> | null;
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ...EMPTY_CHECK_DRAFT };
       return {
         text: typeof value.text === "string" ? value.text : "",
         rawOcr: typeof value.rawOcr === "string" ? value.rawOcr : "",
@@ -43,6 +44,23 @@ export function readCheckDraft(): CheckDraft {
         prescribed: value.prescribed === "yes" || value.prescribed === "no" || value.prescribed === "not_sure"
           ? value.prescribed : null,
       };
+    }
+
+    // Restore drafts created by the newer frontend on main, with fresh review and consent.
+    const legacyDraft = window.localStorage.getItem("ss_draft_v1");
+    if (legacyDraft) {
+      const value = JSON.parse(legacyDraft) as Partial<CheckDraft> | null;
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        const migrated: CheckDraft = {
+          ...EMPTY_CHECK_DRAFT,
+          text: typeof value.text === "string" ? value.text.slice(0, 8000) : "",
+          hasPanel: typeof value.hasPanel === "boolean" ? value.hasPanel : true,
+          prescribed: value.prescribed === "yes" || value.prescribed === "no" || value.prescribed === "not_sure" ? value.prescribed : null,
+        };
+        window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(migrated));
+        window.localStorage.removeItem("ss_draft_v1");
+        return migrated;
+      }
     }
 
     // Preserve old in-progress text, but require fresh confirmation and privacy acknowledgement.
@@ -65,6 +83,7 @@ export function writeCheckDraft(draft: CheckDraft): void {
   inMemoryDraft = { ...draft };
   try {
     window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    window.localStorage.removeItem("ss_draft_v1");
   } catch {
     // The flow remains usable if browser storage is unavailable.
   }
@@ -77,6 +96,7 @@ export function clearCheckDraft(): void {
   try {
     window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(EMPTY_CHECK_DRAFT));
     LEGACY_KEYS.forEach((key) => window.sessionStorage.removeItem(key));
+    window.localStorage.removeItem("ss_draft_v1");
   } catch {
     // Keep the in-memory draft reset even if this browser blocks storage access.
   }
@@ -98,7 +118,8 @@ export function getServerCheckDraftSnapshot(): string {
 }
 
 export function hasReadyCheck(draft: CheckDraft): draft is CheckDraft & { prescribed: PrescriptionAnswer } {
-  return draft.confirmed && draft.consent && draft.prescribed !== null;
+  return draft.confirmed && draft.consent && draft.prescribed !== null
+    && (!draft.hasPanel || draft.text.trim().length > 0);
 }
 
 export function toCheckInput(draft: CheckDraft & { prescribed: PrescriptionAnswer }): CheckInput {

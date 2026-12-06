@@ -50,7 +50,8 @@ export default function ResultStep() {
   const [attempt, setAttempt] = useState(0);
   const [reportState, setReportState] = useState<"idle" | "loading" | "error">("idle");
   const [reportError, setReportError] = useState("");
-  const [savedId, setSavedId] = useState<string | null>(null);
+  const [savedRecord, setSavedRecord] = useState<{ draftKey: string; id: string } | null>(null);
+  const savedId = savedRecord?.draftKey === draftSnapshot ? savedRecord.id : null;
   const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
@@ -62,6 +63,7 @@ export default function ResultStep() {
     const draftKey = draftSnapshot;
     const requestAttempt = attempt;
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort("timeout"), 15_000);
     const input = toCheckInput(current);
 
     async function run() {
@@ -84,7 +86,7 @@ export default function ResultStep() {
         if (controller.signal.aborted) return;
         setView({ draftKey, attempt: requestAttempt, status: "ready", result: body, mode: "server" });
       } catch (caught) {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted && controller.signal.reason !== "timeout") return;
         if (caught instanceof TypeError && isExactSyntheticSample(current)) {
           setView({ draftKey, attempt: requestAttempt, status: "ready", result: matchIngredients(input), mode: "offline-sample" });
           return;
@@ -95,13 +97,17 @@ export default function ResultStep() {
           status: "error",
           error: caught instanceof TypeError
             ? "The SafeSkin server is unavailable. Reconnect and retry; offline mode is limited to the built-in synthetic examples."
-            : errorMessage(caught),
+            : controller.signal.reason === "timeout"
+              ? "The check took too long. Please retry when your connection is stable."
+              : errorMessage(caught),
         });
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
 
     void run();
-    return () => controller.abort();
+    return () => { window.clearTimeout(timeout); controller.abort(); };
   }, [attempt, draftSnapshot, hydrated, readyDraft, router]);
 
   const viewIsCurrent = view.draftKey === draftSnapshot && view.attempt === attempt;
@@ -123,10 +129,14 @@ export default function ResultStep() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(toCheckInput(readyDraft)),
         cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null) as { error?: { message?: string } } | null;
         throw new Error(body?.error?.message ?? "The report could not be generated. Please retry.");
+      }
+      if (!response.headers.get("content-type")?.startsWith("application/pdf")) {
+        throw new Error("The server did not return a PDF. Please retry.");
       }
       const blob = await response.blob();
       const objectUrl = URL.createObjectURL(blob);
@@ -154,7 +164,7 @@ export default function ResultStep() {
       result,
       resultMode: "server",
     });
-    if (saved.persisted) setSavedId(saved.id);
+    if (saved.persisted) setSavedRecord({ draftKey: draftSnapshot, id: saved.id });
     else setSaveError("Browser storage is unavailable, so this review could not be saved.");
   }
 
@@ -167,8 +177,8 @@ export default function ResultStep() {
     <>
       <TopBar back backHref="/check/prescribed" />
       <main className="px-5 pb-10 pt-5 md:px-0">
-        <div className="flex items-center justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div className="eyebrow text-brand-600">Step 3 of 3 · result</div>
             <h1 className="display mt-1 text-2xl font-semibold md:text-3xl">Review the rule matches.</h1>
           </div>

@@ -36,6 +36,7 @@ export default function CheckStep1() {
   const ambig = useMemo(() => detectAmbiguity(draft.text, draft.hasPanel), [draft.text, draft.hasPanel]);
 
   useEffect(() => () => {
+    ocrRunId.current += 1;
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
   }, []);
 
@@ -66,7 +67,9 @@ export default function CheckStep1() {
     } catch {
       if (runId !== ocrRunId.current) return;
       setOcrState("error");
-      setOcrMessage("We could not read that image. Type the ingredient text instead.");
+      setOcrMessage(navigator.onLine === false
+        ? "Photo reading needs OCR model files on first use. Connect once or type the ingredient panel instead."
+        : "We could not read that image. Check your connection for the first OCR download, try a clearer label, or type the ingredients instead.");
     } finally {
       if (worker) {
         try {
@@ -125,8 +128,8 @@ export default function CheckStep1() {
         transition={{ duration: reduceMotion ? 0 : 0.24 }}
         className="check-page px-5 pb-10 pt-5 md:px-0"
       >
-        <div className="flex items-center justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div className="eyebrow text-brand-600">Step 1 of 3 · label</div>
             <h1 className="display mt-1 text-2xl font-semibold md:text-3xl">Start with the label.</h1>
           </div>
@@ -163,12 +166,12 @@ export default function CheckStep1() {
             <p className="mt-2 text-xs text-ink-mute">Examples are synthetic and are not real product assessments.</p>
 
             <div className="mt-5 rounded-xl border border-surface-edge bg-surface-dim p-3">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-semibold"><Camera className="h-4 w-4 text-brand-700" /> Read a photo on this device</div>
                   <p className="mt-1 text-xs text-ink-mute">The image stays in your browser. The OCR worker and English model load from jsDelivr; neither receives your image or recognized text.</p>
                 </div>
-                <span className="tag tag-green">Photo stays local</span>
+                <span className="tag tag-green shrink-0">Photo stays local</span>
               </div>
               <input
                 ref={fileRef}
@@ -207,7 +210,7 @@ export default function CheckStep1() {
               onChange={(event) => setText(event.target.value)}
               maxLength={8000}
               rows={6}
-              className="input mt-1 resize-y"
+              className="input mt-1 min-h-[120px] resize-y text-base sm:text-sm"
               placeholder="Type or paste the full ingredient list…"
               aria-describedby="label-help label-count"
             />

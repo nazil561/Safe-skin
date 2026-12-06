@@ -170,6 +170,9 @@ body::before {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
+  min-height: 2.75rem;
+  white-space: normal;
+  text-align: center;
   border-radius: 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;

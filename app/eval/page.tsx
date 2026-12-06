@@ -45,6 +45,10 @@ export default function EvalPage() {
           </div>
         </section>
 
+        <p className="mt-4 rounded-xl border border-warn-100 bg-warn-50 p-4 text-sm text-warn-700">
+          Known coverage gap: the triple-combination example expects a steroid flag, but fluocinolone is absent from the approved v2.3 rules. Its hydroquinone and tretinoin matches return amber. This case remains a failure pending clinical-lead review; the rule set has not been expanded.
+        </p>
+
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             { label: "Cases", value: results.length },

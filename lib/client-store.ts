@@ -141,10 +141,17 @@ export function clearAllData(): void {
   clearChecks();
   saveProfile(EMPTY_PROFILE);
   clearCheckDraft();
+  try {
+    window.localStorage.removeItem("ss_draft_v1");
+    window.localStorage.removeItem("ss_history_opt_in_v1");
+  } catch {
+    // Browser storage may be disabled; the in-memory state has still been cleared.
+  }
 }
 
 export function loadProfile(): SkinProfile {
-  const profile = read<SkinProfile>(PROFILE_KEY, { feel: [], goals: [], flags: [] });
+  const stored = read<SkinProfile | null>(PROFILE_KEY, null);
+  const profile = stored && typeof stored === "object" ? stored : EMPTY_PROFILE;
   return {
     feel: Array.isArray(profile.feel) ? profile.feel : [],
     goals: Array.isArray(profile.goals) ? profile.goals : [],

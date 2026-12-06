@@ -2,6 +2,12 @@
 
 Work branch: `backend/checkpoint-01-matcher-api`. Base: `84e99bb` on `main`.
 
+## Release reconciliation — 6 December 2026
+
+The frontend commits through `7b95de8` are reconciled with backend integration `d4ff8a2`. Current evidence: 371 unit/API tests, lint, production build, 23 HTTP smoke checks, and eight browser journeys across 1440px/390px pass. Downloaded desktop/mobile PDFs parse with rules v2.3. The full npm audit is clear after targeted `cross-spawn@7.1.1` and `minimatch@11.0.10` updates. See [merge review](merge-review.md), [deployment](deployment.md), and [member handoffs](team-handoff.md).
+
+The benchmark remains 6/7 expected tiers; the triple-combination failure is disclosed and requires clinical-lead review. Real-phone photos and clinical validation remain unverified. Earlier numbered checkpoint entries below are historical snapshots; later entries and release records supersede their pending integration statuses. The user's 6 December instruction authorizes merging the reconciled release and deploying it.
+
 ## 0 — Inspect and establish the baseline
 
 - Complete: inspect all application routes, the clinical JSON, supplied Python reference, user stories, work plan, evaluation report and current clinical-package requirements.
@@ -59,4 +65,4 @@ Deliverables: real-phone flow check, real label-photo OCR rehearsal, one control
 - This backend implements label-text matching, not a medical diagnosis or a product-composition measurement.
 - Keep OCR on-device and photos local as specified. No accounts, cloud photo storage, or database are needed for the agreed initial flow.
 - API callers must submit only the ingredient-panel text after the user explicitly confirms it. An API field name alone cannot prove a human confirmation occurred.
-- Keep checkpoints in local commits. Do not change the team's remote default branch as part of this checkpoint.
+- Preserve checkpoint commits and merge the reconciled release through review. The 6 December release instruction authorizes updating main and deployment.

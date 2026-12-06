@@ -38,8 +38,8 @@ function formatDate(value: string) {
 export default function HistoryPage() {
   const checks = useSyncExternalStore(subscribeStore, getChecksSnapshot, getServerChecks);
   const fromUrl = useSyncExternalStore(subscribeStore, getSelectedCheckSnapshot, getServerSelectedCheck);
-  const [manualId, setManualId] = useState<string | null>(null);
-  const selectedId = manualId ?? fromUrl;
+  const [manualId, setManualId] = useState<string | null | undefined>(undefined);
+  const selectedId = manualId === undefined ? fromUrl : manualId;
 
   useEffect(() => {
     window.dispatchEvent(new Event("ss-store"));
@@ -50,7 +50,7 @@ export default function HistoryPage() {
   return (
     <>
       <TopBar back />
-      <main className="px-5 pt-5 md:px-0">
+      <main className="px-5 pb-8 pt-5 md:px-0">
         <div className="relative overflow-hidden rounded-xl2 border border-surface-edge bg-surface p-5 md:p-6">
           <div className="ambient-orb -right-8 -top-10 h-36 w-36 bg-brand-200" />
           <div className="relative flex flex-wrap items-end justify-between gap-4">
