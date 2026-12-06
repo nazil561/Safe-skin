@@ -1,6 +1,6 @@
 # SafeSkin progress
 
-Updated 6 December 2026. Phase: deployed; team device acceptance and presentation remain.
+Updated 6 December 2026. Phase: deployed; submission draft reviewed and awaiting owner confirmation.
 
 ## Verified
 
@@ -21,7 +21,28 @@ Updated 6 December 2026. Phase: deployed; team device acceptance and presentatio
 ## Outstanding
 
 - Mohammed: physical-phone photo OCR and phone PDF acceptance, issue #2.
-- Noor: project-page corrections, timed demo/presentation and final links, issue #1.
+- Noor: reviewed Word/PPTX copies are saved and the new 60.18-second video link is saved in Devpost. Check final preview and confirm her tool attribution, issue #1.
 - Clinical lead: triple-combination benchmark gap (6/7 expected tiers; fluocinolone absent from v2.3). Do not edit the shared master without approval.
-- Official event URL, deadline/timezone and deliverable timing are unverified in the repository. Final submission remains a team action.
+- Event: https://ai-for-medicine.devpost.com/. The live countdown/finalization reminder shows 6 December 2026 at 23:45 America/New_York (7 December at 09:45 PKT); the Rules body still says 4 December. This source conflict is recorded in submission/REVIEW-2026-12-06.md. The minimum video duration is 60 seconds. Final eligibility/rules agreement and submission remain a team action.
 - Guided photo timeline and full offline reload are not implemented. First OCR use downloads assets from jsDelivr. Clinical validation is not performed.
+
+## Submission review
+
+- Pulled README-only update 811ea86 and repaired its incomplete run instructions, Node version, attribution and evaluation reproduction details.
+- Corrected Tesseract.js/core licence to Apache-2.0 and clarified local worker processing versus asset-host privacy.
+- Saved explicit Evaluation and benefits/harms sections in Devpost, retaining 6/7 development tiers and the known coverage gap. Added dated 21-request runtime-cost evidence and reproduction code; timings are not a clinical metric or held-out validation.
+- Replaced old video with https://www.youtube.com/watch?v=bSQq2dfFGBA, verified file duration 60.181333 seconds. Final submit/rules checkbox left untouched.
+- Reviewed originals preserved; corrected Word/PPTX copies are in Downloads. Copy-ready messages: submission/DISCORD_HANDOFF.md. No Discord messages were sent.
+
+## Environment
+_Detected 2026-12-06T19:09 by detect_environment.py — re-run after installing tools._
+
+- Claude Code: not found on PATH
+- Agent Teams env flag: not set
+- **Available integrations:** Playwright (browser testing) (CLI 'playwright'); ffmpeg (demo video) (CLI 'ffmpeg')
+- Not detected (do not rely on): Context7 (docs), Firecrawl (web extraction), GitHub MCP, Serena (code intelligence), Graphify (code graph), Superpowers (workflows), Planning with Files, Beads (tasks), Vibe Kanban, UI/UX Pro Max, Taste Skill, Claude Code Router, ECC, Frontend design skill, Canva (presentations), Image generation, Browser automation (other), Roblox Studio (MCP), Godot (MCP), Unity (plugin/MCP), Unreal Engine (MCP)
+- MCP servers: none found
+- Skills (6): hyperframes, hyperframes-cli, hyperframes-registry, media-use, reverse-any-video, style-sampling
+- Plugins: none
+- Agents (0): 0 definitions found
+- CLIs: ffmpeg, ffprobe, gh, git, node, npm, npx, pip, playwright, py, python, python3, uv

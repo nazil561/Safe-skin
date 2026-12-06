@@ -169,7 +169,7 @@ export default function CheckStep1() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-semibold"><Camera className="h-4 w-4 text-brand-700" /> Read a photo on this device</div>
-                  <p className="mt-1 text-xs text-ink-mute">The image stays in your browser. The OCR worker and English model load from jsDelivr; neither receives your image or recognized text.</p>
+                  <p className="mt-1 text-xs text-ink-mute">Tesseract processes the photo in this browser. jsDelivr supplies the OCR files; the asset host does not receive your image or recognized text.</p>
                 </div>
                 <span className="tag tag-green shrink-0">Photo stays local</span>
               </div>

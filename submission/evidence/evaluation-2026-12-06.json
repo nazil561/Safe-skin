@@ -1,0 +1,183 @@
+{
+  "measured_at": "2026-12-06T14:17:20.352Z",
+  "origin": "https://safeskin-five.vercel.app",
+  "metric": "Wall-clock API round-trip seconds per confirmed label check; includes request, response, network and JSON parsing; excludes photo OCR, human review and PDF",
+  "cases": 7,
+  "repeats": 3,
+  "requests": 21,
+  "median_seconds": 0.2824,
+  "min_seconds": 0.2602,
+  "max_seconds": 0.4274,
+  "mean_seconds": 0.2968,
+  "first_pass_tier_matches": 6,
+  "rows": [
+    {
+      "pass": 1,
+      "name": "Steroid cream",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.4274,
+      "needs_review": false
+    },
+    {
+      "pass": 1,
+      "name": "Mercury cream",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2944,
+      "needs_review": false
+    },
+    {
+      "pass": 1,
+      "name": "Prescribed tube",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.3346,
+      "needs_review": false
+    },
+    {
+      "pass": 1,
+      "name": "Unlabelled jar",
+      "expected": "AMBER",
+      "actual": "AMBER",
+      "seconds": 0.2952,
+      "needs_review": false
+    },
+    {
+      "pass": 1,
+      "name": "Clean label",
+      "expected": "GREEN",
+      "actual": "GREEN",
+      "seconds": 0.2803,
+      "needs_review": false
+    },
+    {
+      "pass": 1,
+      "name": "Triple combo",
+      "expected": "RED",
+      "actual": "AMBER",
+      "seconds": 0.2815,
+      "needs_review": false
+    },
+    {
+      "pass": 1,
+      "name": "OCR typo",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2927,
+      "needs_review": true
+    },
+    {
+      "pass": 2,
+      "name": "Steroid cream",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2724,
+      "needs_review": false
+    },
+    {
+      "pass": 2,
+      "name": "Mercury cream",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.282,
+      "needs_review": false
+    },
+    {
+      "pass": 2,
+      "name": "Prescribed tube",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2808,
+      "needs_review": false
+    },
+    {
+      "pass": 2,
+      "name": "Unlabelled jar",
+      "expected": "AMBER",
+      "actual": "AMBER",
+      "seconds": 0.2602,
+      "needs_review": false
+    },
+    {
+      "pass": 2,
+      "name": "Clean label",
+      "expected": "GREEN",
+      "actual": "GREEN",
+      "seconds": 0.3601,
+      "needs_review": false
+    },
+    {
+      "pass": 2,
+      "name": "Triple combo",
+      "expected": "RED",
+      "actual": "AMBER",
+      "seconds": 0.2854,
+      "needs_review": false
+    },
+    {
+      "pass": 2,
+      "name": "OCR typo",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.3064,
+      "needs_review": true
+    },
+    {
+      "pass": 3,
+      "name": "Steroid cream",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2648,
+      "needs_review": false
+    },
+    {
+      "pass": 3,
+      "name": "Mercury cream",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2876,
+      "needs_review": false
+    },
+    {
+      "pass": 3,
+      "name": "Prescribed tube",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2775,
+      "needs_review": false
+    },
+    {
+      "pass": 3,
+      "name": "Unlabelled jar",
+      "expected": "AMBER",
+      "actual": "AMBER",
+      "seconds": 0.2824,
+      "needs_review": false
+    },
+    {
+      "pass": 3,
+      "name": "Clean label",
+      "expected": "GREEN",
+      "actual": "GREEN",
+      "seconds": 0.2716,
+      "needs_review": false
+    },
+    {
+      "pass": 3,
+      "name": "Triple combo",
+      "expected": "RED",
+      "actual": "AMBER",
+      "seconds": 0.3154,
+      "needs_review": false
+    },
+    {
+      "pass": 3,
+      "name": "OCR typo",
+      "expected": "RED",
+      "actual": "RED",
+      "seconds": 0.2804,
+      "needs_review": true
+    }
+  ]
+}
