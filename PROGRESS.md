@@ -1,6 +1,6 @@
 # SafeSkin progress
 
-Updated 6 December 2026. Phase: integration and deployment.
+Updated 6 December 2026. Phase: deployed; team device acceptance and presentation remain.
 
 ## Verified
 
@@ -11,10 +11,12 @@ Updated 6 December 2026. Phase: integration and deployment.
 - 371 unit/API tests, lint/build, 23 HTTP smoke checks and eight desktop/mobile browser journeys pass locally.
 - Desktop/mobile downloaded PDFs parsed. Full npm audit reports zero vulnerabilities.
 - Short member handoffs in `docs/team-handoff.md`; Noor's DOCX reviewed in `docs/noor-draft-review.md`.
+- PR #3 merged to main (`8967c33`); both frontend and backend histories preserved. Main GitHub CI passed.
+- Live at https://safeskin-five.vercel.app. 15 public HTTP checks and eight production browser journeys passed; both live PDF downloads parsed.
 
-## In progress
+## Deployment maintenance
 
-- Review/merge the reconciled release into main and deploy it to Vercel; record the live URL in `docs/deployment.md`.
+- Vercel direct CLI deployment is active. Automatic Git deployment awaits repository-owner permission for Vercel's GitHub App; no owner password is needed. See `docs/deployment.md`.
 
 ## Outstanding
 

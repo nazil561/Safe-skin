@@ -2,6 +2,8 @@
 
 Reviewed 2026-12-06: [DOCX attached to issue #1](https://github.com/user-attachments/files/35879154/Safe-skin_Project_Page.docx), downloaded and extracted with Python `zipfile`/XML under `C:\Users\ATEC\AppData\Local\Temp\opencode`. Deployment and event requirements were not verified.
 
+Release follow-up: the app is now live at https://safeskin-five.vercel.app after PR #3 merged. Eight production browser journeys and 15 public HTTP checks passed; both live PDFs parsed. These later checks supersede the deployment uncertainty and stale-checkpoint caution below. Event timing and clinical validation remain unverified; the 6/7 benchmark gap remains open. Use [deployment.md](deployment.md) for final evidence.
+
 ## Supported claims
 
 - Educational, deterministic matching, human confirmation, prescription context, source status and server PDF export match [README.md](../README.md#L25), [api.md](api.md#L18) and the [current frontend review](frontend-review.md#L5). That review's historical baseline is not current missing-feature evidence.
